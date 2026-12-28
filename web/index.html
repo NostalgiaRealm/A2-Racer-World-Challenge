@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>World Challenge</title>
+<style>body{margin:0;background:#000;color:#fff}canvas{display:block;width:100vw;height:100dvh}</style>
+</head>
+<body><canvas tabindex="0"></canvas><button>Play</button>
+<script type="module">
+import { play } from './player/player.mjs';
+import { Downloads } from './player/downloads.mjs';
+const q = new URLSearchParams(location.search);
+const report = window.report = { errors: [], progress: null };
+document.querySelector('button').onclick = async event => {
+    event.target.remove();
+    const canvas = document.querySelector('canvas');
+    const keys = e => { if (report.game?.input.setKey(e.code, e.type === 'keydown')) e.preventDefault(); };
+    addEventListener('keydown', keys); addEventListener('keyup', keys);
+    play({ canvas, report, edition: { id: 'dev', release: q.get('release') ?? '2004', speech: 'english' }, downloads: new Downloads(document.baseURI),
+        onProgress: value => report.progress = value, onExit: () => report.exit = true, onError: e => { console.error(e); report.errors.push(String(e.stack ?? e)); } }).catch(e => { console.error(e); report.errors.push(String(e.stack ?? e)); });
+};
+</script></body></html>

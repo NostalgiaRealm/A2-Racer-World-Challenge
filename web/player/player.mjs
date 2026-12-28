@@ -1,0 +1,101 @@
+import { createGame } from './game.mjs';
+import { createD3D7Renderer } from './d3d7-webgl.mjs';
+import { GameData } from './game-data.mjs';
+import { gunzip } from './downloads.mjs';
+import { discMovieWasm, openDiscMovie } from './disc-movie-decoder.mjs';
+import { openProfile } from './profile.mjs';
+
+const LOGO_MOVIE = 'data\\video\\davilead.avi';
+
+/** Start one edition on the canvas. Call it from a click: the sound needs one. */
+export async function play({ canvas, edition, downloads, onProgress, onExit, onError, report = {}, bindInput, onPresent }) {
+    const audioContext = new AudioContext({ latencyHint: 'interactive' });
+    const resuming = audioContext.resume();
+    const destination = audioContext.createGain();
+    destination.connect(audioContext.destination);
+    let frame = 0, stopped = false, game, renderer, input, profile, waiting = false;
+
+    const list = await downloads.json('data/files.json');
+    const data = new GameData(downloads, list);
+    const names = ['start', 'sound', 'video', `speech-${edition.speech}`];
+    if (edition.release !== '2004') names.push(`start-${edition.release}`);
+    const [link, program, codec] = await Promise.all([
+        downloads.json('program/link.json'),
+        downloads.get('program/program.wasm.bin', { read: async bytes => WebAssembly.compile(await gunzip(bytes)) }),
+        downloads.get(discMovieWasm.href, { read: bytes => {
+            if (!WebAssembly.validate(bytes)) throw new Error('incomplete');
+            return new Blob([bytes], { type: 'application/wasm' });
+        } }),
+        data.loadAll(names, onProgress),
+    ]);
+    const files = data.files(edition.release);
+    profile = await openProfile(files, edition, onError);
+    renderer = createD3D7Renderer(canvas, { getTexture: handle => game.graphics.texture(handle), onPresent });
+
+    function stop() {
+        if (stopped) return;
+        stopped = true;
+        cancelAnimationFrame(frame);
+        input?.();
+        renderer?.dispose();
+        game?.dispose();
+        data.dispose();
+        void audioContext.close().catch(() => {});
+    }
+    const fail = error => { if (stopped) return; stop(); onError(error); };
+
+    game = await createGame(link, program, files, {
+        onTexture: (handle, value) => renderer.onTexture(handle, value),
+        onBufferRelease: buffer => renderer.onBufferRelease(buffer),
+        drawIndexed: op => renderer.drawIndexed(op),
+        clear: op => renderer.clear(op),
+        present: op => renderer.present(op),
+        audioContext, destination, profile,
+        openSong: path => data.song(path),
+        openMovie(path, signal) {
+            const bytes = files.files.get(files._resolvePath(path));
+            if (!bytes) throw new Error('Missing movie ' + path);
+            const provider = { readRange: async (offset, length) => {
+                const output = new Uint8Array(length);
+                bytes.data.read(offset, output);
+                return output;
+            } };
+            return openDiscMovie(provider, { offset: 0, length: bytes.data.size }, signal, codec);
+        },
+        onMovieChange: () => input?.movieChanged(),
+        onMovieError: fail,
+        onCursorVisibility(visible) { canvas.style.cursor = visible ? 'auto' : 'none'; },
+        ...report.hooks,
+    });
+    Object.assign(report, { game, renderer, audioContext, destination, data, files, turns: 0 });
+    input = bindInput?.(game, renderer);
+    await Promise.all([resuming, game.movies.prepare(LOGO_MOVIE)]);
+    if (!game.start()) throw new Error('The original program did not start');
+
+    async function advance() {
+        if (stopped) return;
+        try {
+            report.turns++;
+            input?.poll?.();
+            if (!game.pump.advance()) {
+                await profile.flush();
+                stop();
+                onExit();
+                return;
+            }
+            const needed = data.takeNeeded();
+            if (needed) {
+                waiting = true;
+                await data.loadAll(needed, onProgress);
+                waiting = false;
+                onProgress(null);
+            }
+            if (!stopped) frame = requestAnimationFrame(advance);
+        } catch (error) {
+            fail(error);
+        }
+    }
+    onProgress(null);
+    frame = requestAnimationFrame(advance);
+    return { game, renderer, stop, get waiting() { return waiting; } };
+}

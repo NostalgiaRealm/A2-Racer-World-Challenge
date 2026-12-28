@@ -1,0 +1,5 @@
+--enable-protocol=data --enable-protocol=file
+--enable-demuxer=avi
+--enable-decoder=msmpeg4v2
+--enable-decoder=pcm_s16le
+--enable-decoder=adpcm_ms
