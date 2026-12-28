@@ -1,10 +1,19 @@
-import { now } from './clock.mjs';
+import { now, turnTime } from './clock.mjs';
 
 const TICKS_PER_SECOND = 1000000n;
 const TICKS_PER_MILLISECOND = Number(TICKS_PER_SECOND / 1000n);
 
+// 0 until the game has compared this clock with timeGetTime, which takes a clock that runs (0x5640A0).
+const CLOCK_CHOSEN = 0x00658374;
+
 /** Bind the Win32 high-resolution clock used by the original game's elapsed-time routine. */
-export function bindPerformanceCounter(machine, readTicks = () => BigInt(Math.floor(now() * TICKS_PER_MILLISECOND))) {
+export function bindPerformanceCounter(machine, readTicks) {
+    let highest = 0;
+    readTicks ??= () => {
+        highest = Math.max(highest, machine.view.getUint32(CLOCK_CHOSEN, true) ? turnTime() : now());
+        return BigInt(Math.floor(highest * TICKS_PER_MILLISECOND));
+    };
+
     function writeCounter(esp, value) {
         const pointer = machine.view.getUint32(esp + 4, true);
         if (!pointer || pointer + 8 > machine.view.byteLength) return 0;

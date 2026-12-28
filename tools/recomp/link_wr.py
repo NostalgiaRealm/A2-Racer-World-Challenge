@@ -63,6 +63,13 @@ DRIVER_UPDATE, DRIVERS = 0x53C800, 0xF0030
 STEERING_READ, STEERING = 0x53BD0F, 0xF0040
 # The number of the key layout (preset.ini) each player chose in the game's controller screen.
 CHOSEN_PRESET, PRESETS = 0x4122AB, 0xF0050
+# The camera behind the car goes `rate * time of the last picture` of the way to its place, so the car jumped to and
+# fro in the picture with every longer or shorter picture. Each address follows the FMUL that makes this weight
+# (rate * time in ST0); the register holds the camera, with that time at +0x7C. The new weight is
+# time / (time + 1/rate - 1/60): the original's at 60 pictures per second, and at a steady speed the car
+# keeps its distance whatever the time of a picture is.
+CAMERA_WEIGHTS = {0x408C81: R.L_EBP, 0x408E4A: R.L_ESI, 0x4092E0: R.L_ESI, 0x4094FF: R.L_ESI}
+CAMERA_TIME, F64_MAX = 0x7C, 0xA5
 
 # Qhull leaves flat input through longjmp. See web/recompiled/guest-continuations.mjs.
 QHULL_GUARD, QHULL_RESUME, QHULL_BUFFER = 0x5DBC50, 0x5DBCE6, 0x6595C4
@@ -320,6 +327,13 @@ def link(executable, inventory, trace=()):
             if i.addr == CULL_RESTORE:
                 for side in range(4):
                     c.get(R.L_EBX); c.i32(CULL_SAVED + 4 * side); c.mem(W.I32_LOAD); c.mem(W.I32_STORE, FRUSTUM + 4 * side)
+            if i.addr in CAMERA_WEIGHTS:
+                weight = R.L_F0 + self.d - 1
+                c.get(weight); c.get(weight)
+                c.f64(1); c.get(weight); c.f64(1 / 60); c.op(W.F64_MUL)
+                c.get(CAMERA_WEIGHTS[i.addr]); c.mem(W.F32_LOAD, CAMERA_TIME); c.op(W.F64_PROMOTE_F32); c.f64(1e-9); c.op(W.F64_ADD)
+                c.op(W.F64_DIV, W.F64_SUB); c.f64(0); c.op(F64_MAX)
+                c.op(W.F64_ADD, W.F64_DIV); c.set(weight)
             if i.addr == DRIVER_UPDATE:
                 c.i32(DRIVERS + 4); c.i32(DRIVERS); c.mem(W.I32_LOAD); c.mem(W.I32_STORE)
                 c.i32(DRIVERS); c.get(R.L_ECX); c.mem(W.I32_STORE)
@@ -419,7 +433,7 @@ def link(executable, inventory, trace=()):
         require(module.add_func(context.type0, R.LOCALS_DECL, body, function.name) == indices[address], 'Index changed')
         table.append(context.func_idx[address])
     require(len(table) <= 0x10000, 'Procedure table exceeds the 16 bit map')
-    for address in (START, PUMP, QHULL_GUARD, QHULL_RESUME, LONGJMP, MESH_KEY, CULL_WIDEN & ~0xF, DRIVER_UPDATE, 0x53BC70, 0x412250, COLLISION_RESPONSE):
+    for address in (START, PUMP, QHULL_GUARD, QHULL_RESUME, LONGJMP, MESH_KEY, CULL_WIDEN & ~0xF, DRIVER_UPDATE, 0x408840, 0x408DA0, 0x4090C0, 0x53BC70, 0x412250, COLLISION_RESPONSE):
         require(address in indices and address not in unsupported,
                 f'{address:#x} must compile: {unsupported.get(address)}')
     module.table_size = len(table)

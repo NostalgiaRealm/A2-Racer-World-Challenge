@@ -104,9 +104,10 @@ export async function play({ canvas, edition, cars, ini = [], keep = true, downl
         game.machine.view.setFloat32(link.cullScale + 4, Math.max(1, 1 / ratio), true);
     }
 
-    async function advance() {
+    async function advance(pictureTime) {
         if (stopped || paused) return;
         try {
+            clock.startTurn(pictureTime);
             report.turns++;
             widenCulling();
             input?.poll?.();

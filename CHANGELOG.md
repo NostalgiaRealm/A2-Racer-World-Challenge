@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The car no longer jumps to and fro in front of the camera while driving. The original did this too whenever pictures took unequal time.
+
 ## 1.0.0
 
 First release.

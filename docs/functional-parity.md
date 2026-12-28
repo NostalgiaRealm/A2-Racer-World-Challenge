@@ -31,6 +31,7 @@ Tested in the reduced scope of this project. Full parity with the original is no
 | Black blocks around the mirror on wide and upright screens | Clearing it used 4:3 measures | `check-play.mjs`, its pictures |
 | Start on a controller, or OK on a touch screen, paused the game again right after "continue"; race buttons over the pause menu | The pause menu keeps the race display on, and the port took that for driving | `check-pad.mjs`, `check-android.mjs` |
 | Race buttons over the corner buttons on a low, wide phone screen | Too little height for three rows | `check-android.mjs`, its pictures |
+| The car seemed to lag behind the camera and stutter. In the original too | The camera's distance depended on the time of each single picture; the port also read the clock unevenly (`web/player/clock.mjs` now gives each turn a whole number of the screen's periods) | `check-smooth.mjs`, which fails on 1.0.0 in three browsers; `check-clock.mjs` |
 
 ## Results
 
@@ -40,6 +41,7 @@ Tested in the reduced scope of this project. Full parity with the original is no
 | Tracks (`check-tracks.mjs`) | All 17 in both directions load and drive, spread over the editions and both car sets |
 | Championship | First tournament won and lost. The longest tournament (10 races) played to its end with the game's own "finish" code |
 | Browsers (`check-play.mjs`) | Chromium, Firefox and WebKit: an option kept after reopening, a race, no flicker in the pictures compared, no errors |
+| Steady car (`check-smooth.mjs`) | Same three browsers, steering, every tenth picture held up. 90% of the pictures shift the car by less than 0.3 thousandths of its distance; in 1.0.0 that was 11 to 21. Not compared with the original running |
 | Controller (`check-pad.mjs`) | Same three browsers, a simulated controller from the choice screen into a race |
 | Android (`check-android.mjs`) | Chrome 124 on an emulator with Android 15: real touches through menus, race, pause and cogwheel, upright and sideways; the save kept after closing Chrome |
 | Downloads (`check-downloads.mjs`) | 11 requests to the menu, 14 to the first race. Files cut short, dropped connections, 429 and 503 are all asked for again, in three browsers |
