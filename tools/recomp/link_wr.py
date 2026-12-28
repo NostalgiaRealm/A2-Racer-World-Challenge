@@ -36,6 +36,9 @@ PUMP, PUMP_AGAIN, PUMP_EXIT = 0x45A5EB, 0x45A68A, 0x45A6A1
 # Bytes changed before compiling: (address, original, replacement, reason).
 PATCHES = [
     (PUMP_AGAIN, '0f846fffffff', '909090909090', 'one turn of the message loop per call'),
+    (0x6453AC, '0000c841', '00000000', 'NetImmerse waited in every turn to stay at 25 pictures per second'),
+    (0x45B6E3, '0ad7233c', '00000000', 'NetImmerse drew at most 100 pictures per second'),
+    (0x430528, '7a0a', 'eb0a', 'physics took at least 1/200 s per turn, so faster screens sped the game up'),
 ]
 
 # Unnamed collision meshes are keyed by "%p" of their geometry. The allocator can
