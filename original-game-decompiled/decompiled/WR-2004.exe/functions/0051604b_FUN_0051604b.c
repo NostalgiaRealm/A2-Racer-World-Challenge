@@ -1,0 +1,47 @@
+
+/* ==== FUN_0051604b @ 0051604b ==== 
+ * signature: undefined FUN_0051604b(void)
+ * body: 0051604b-00516154
+ */
+
+undefined4 * __fastcall FUN_0051604b(undefined4 *param_1)
+
+{
+  undefined4 local_2c;
+  undefined4 local_28;
+  undefined4 local_24;
+  undefined4 local_20;
+  undefined4 local_1c;
+  undefined4 local_18;
+  undefined4 local_14;
+  undefined4 local_10;
+  undefined4 local_c;
+  undefined4 local_8;
+  
+  FUN_00514bd8();
+  *param_1 = &PTR_FUN_0060f584;
+  FUN_00538b90(1);
+  local_8 = 0xfa1;
+  FUN_00538240(&local_8);
+  local_c = 0xfa4;
+  FUN_00538240(&local_c);
+  local_10 = 0xfa2;
+  FUN_00538240(&local_10);
+  local_14 = 0xfa3;
+  FUN_00538240(&local_14);
+  local_18 = 4000;
+  FUN_00538240(&local_18);
+  local_1c = 4000;
+  FUN_00538240(&local_1c);
+  local_20 = 0xfa2;
+  FUN_00538240(&local_20);
+  local_24 = 0xfa4;
+  FUN_00538240(&local_24);
+  local_28 = 0xfa1;
+  FUN_00538240(&local_28);
+  local_2c = 0xfa5;
+  FUN_00538240(&local_2c);
+  return param_1;
+}
+
+

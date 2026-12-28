@@ -6,6 +6,8 @@ const NAMES = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'back', 'start', 'l3'
 /** The state of every connected gamepad: buttons held, buttons just pressed, and the left stick. */
 export class Gamepads {
     #was = new Map();
+    /** Called when both sticks are pressed. */
+    onBothSticks = null;
 
     read(deadzone) {
         let found = [];
@@ -18,6 +20,7 @@ export class Gamepads {
             // In a menu the stick is a second D-pad.
             Object.assign(held, { stickUp: y < -0.5, stickDown: y > 0.5, stickLeft: x < -0.5, stickRight: x > 0.5 });
             for (const name in held) hit[name] = Boolean(was) && held[name] && !was[name];
+            if (held.l3 && held.r3 && was && !(was.l3 && was.r3)) this.onBothSticks?.();
             this.#was.set(pad.index, held);
             return { pad, held, hit, x, y, used: x !== 0 || y !== 0 || Object.values(held).includes(true) };
         });

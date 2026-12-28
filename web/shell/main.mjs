@@ -192,11 +192,18 @@ canvas.addEventListener('click', event => {
 });
 for (const name of ['pointerdown', 'keydown']) addEventListener(name, () => session?.wakeSound(), true);
 
+// F9, both sticks of a gamepad, or three fingers on the picture: hide or show the port's own buttons.
+function toggleOverlay() {
+    settings.set('overlay', !settings.get('overlay'));
+    $('corner').hidden = !settings.get('overlay');
+}
+gamepads.onBothSticks = toggleOverlay;
+canvas.addEventListener('touchstart', event => { if (event.targetTouches.length === 3) toggleOverlay(); }, { passive: true });
+
 const onKey = event => {
     const pressed = event.type === 'keydown';
     if (event.code === 'F9') {
-        if (pressed && !event.repeat) settings.set('overlay', !settings.get('overlay'));
-        $('corner').hidden = !settings.get('overlay');
+        if (pressed && !event.repeat) toggleOverlay();
         event.preventDefault();
         return;
     }

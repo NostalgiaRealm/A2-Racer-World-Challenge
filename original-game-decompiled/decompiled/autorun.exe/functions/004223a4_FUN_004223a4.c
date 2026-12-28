@@ -1,0 +1,20 @@
+
+/* ==== FUN_004223a4 @ 004223a4 ==== 
+ * signature: undefined __register FUN_004223a4(int param_1)
+ * body: 004223a4-004223c1
+ */
+
+void FUN_004223a4(int param_1)
+
+{
+  int iVar1;
+  
+  iVar1 = (**(code **)(**(int **)(param_1 + 0x38) + 0x48))();
+  if (iVar1 != 0) {
+    iVar1 = (**(code **)(**(int **)(param_1 + 0x38) + 0x48))();
+    FUN_0042c3e8(iVar1);
+  }
+  return;
+}
+
+

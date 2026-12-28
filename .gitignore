@@ -10,3 +10,7 @@ __pycache__/
 *.pem
 *.key
 .claude/
+
+# Ghidra project files and logs
+original-game-decompiled/analysis-projects/
+original-game-decompiled/logs/

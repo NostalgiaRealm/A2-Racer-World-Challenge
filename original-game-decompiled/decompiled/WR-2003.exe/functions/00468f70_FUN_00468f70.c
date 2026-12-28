@@ -1,0 +1,41 @@
+
+/* ==== FUN_00468f70 @ 00468f70 ==== 
+ * signature: undefined FUN_00468f70(void)
+ * body: 00468f70-0046902c
+ */
+
+undefined4 __thiscall FUN_00468f70(int *param_1,int *param_2,undefined4 param_3)
+
+{
+  int iVar1;
+  int *piVar2;
+  undefined4 uVar3;
+  
+  switch(*(undefined4 *)(*param_2 + 0xc)) {
+  case 0x3e9:
+    (**(code **)(*param_1 + 0x84))();
+    FUN_00474550();
+    return 1;
+  case 0x3ea:
+    (**(code **)(*param_1 + 0x84))();
+    FUN_00474700();
+    return 1;
+  case 0x3eb:
+    (**(code **)(*param_1 + 0x84))();
+    FUN_004741f0();
+    return 1;
+  case 0x3ec:
+    (**(code **)(*param_1 + 0x84))();
+    FUN_004743a0();
+    return 1;
+  }
+  iVar1 = (**(code **)(*param_1 + 0x84))();
+  if ((iVar1 != 0) && (piVar2 = (int *)(**(code **)(*param_1 + 0x84))(), piVar2 != param_1)) {
+    piVar2 = (int *)(**(code **)(*param_1 + 0x84))();
+    uVar3 = (**(code **)(*piVar2 + 0x7c))(param_2,param_3);
+    return uVar3;
+  }
+  return 0;
+}
+
+

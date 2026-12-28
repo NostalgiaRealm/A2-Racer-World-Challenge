@@ -1,0 +1,23 @@
+{
+ "program": "WR-2003.exe",
+ "language": "x86:LE:32:default",
+ "compiler_spec": "windows",
+ "image_base": "00400000",
+ "ghidra_version": "12.1.4",
+ "functions": 14115,
+ "decompiled": 14108,
+ "assembly_only": 7,
+ "retried": 7,
+ "decompiled_with_fallback_style": 0,
+ "strings": 5526,
+ "instructions": 701703,
+ "executable_bytes": 2174976,
+ "executable_bytes_without_instructions": 60962,
+ "gap_padding_bytes": 20804,
+ "gap_defined_data_bytes": 2138,
+ "gap_ambiguous_bytes": 34096,
+ "instruction_bytes_outside_functions": 1119,
+ "unreachable_after_noreturn_regions": 14,
+ "unreachable_after_noreturn_bytes": 2148,
+ "error_bookmarks": 68
+}

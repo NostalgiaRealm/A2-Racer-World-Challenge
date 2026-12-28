@@ -1,0 +1,76 @@
+
+/* ==== FUN_004f40e0 @ 004f40e0 ==== 
+ * signature: undefined FUN_004f40e0(void)
+ * body: 004f40e0-004f4202
+ */
+
+undefined4 * __thiscall FUN_004f40e0(undefined4 *param_1,int param_2)
+
+{
+  int *piVar1;
+  int iVar2;
+  undefined4 *puVar3;
+  undefined4 uVar4;
+  undefined4 *puVar5;
+  
+  param_1[1] = 0;
+  *param_1 = &PTR_FUN_00608340;
+  param_1[2] = 0;
+  param_1[3] = param_2;
+  if (param_2 != 0) {
+    *(int *)(param_2 + 4) = *(int *)(param_2 + 4) + 1;
+  }
+  param_1[4] = 0;
+  *(undefined2 *)(param_1 + 5) = 0;
+  *(undefined2 *)((int)param_1 + 0x16) = 0;
+  param_1[6] = 0;
+  param_1[7] = 0xbf800000;
+  param_1[8] = DAT_00658938;
+  param_1[9] = DAT_0065893c;
+  uVar4 = DAT_00658940;
+  param_1[0xb] = 0;
+  param_1[10] = uVar4;
+  *param_1 = &PTR_FUN_0060e56c;
+  if (*(ushort *)((int)param_1 + 0x16) < 8) {
+    param_2 = 8;
+    uVar4 = FUN_0048bf50(&param_2);
+    FUN_0048bf80(param_1[4],(uint)*(ushort *)(param_1 + 5) * 0x10 + param_1[4],uVar4);
+    FUN_00479a20(param_1[4],(uint)*(ushort *)((int)param_1 + 0x16) << 4);
+    param_1[4] = uVar4;
+    *(undefined2 *)((int)param_1 + 0x16) = (undefined2)param_2;
+  }
+  puVar5 = (undefined4 *)FUN_004799e0(0x20);
+  if (puVar5 == (undefined4 *)0x0) {
+    puVar5 = (undefined4 *)0x0;
+  }
+  else {
+    iVar2 = *(int *)(param_1[3] + 0x44);
+    puVar5[1] = 0;
+    *puVar5 = &PTR_FUN_0060e23c;
+    puVar5[2] = 0xbf800000;
+    puVar5[6] = 0;
+    puVar5[7] = iVar2;
+    if (iVar2 != 0) {
+      *(int *)(iVar2 + 4) = *(int *)(iVar2 + 4) + 1;
+    }
+    *puVar5 = &PTR_FUN_0060e4e8;
+    FUN_004f6230();
+  }
+  if (puVar5 != (undefined4 *)0x0) {
+    puVar5[1] = puVar5[1] + 1;
+  }
+  puVar3 = (undefined4 *)param_1[6];
+  if (puVar3 != (undefined4 *)0x0) {
+    piVar1 = puVar3 + 1;
+    *piVar1 = *piVar1 + -1;
+    if (*piVar1 == 0) {
+      puVar3[1] = 0xffffffff;
+      (**(code **)*puVar3)(1);
+    }
+  }
+  param_1[6] = puVar5;
+  FUN_004f44a0();
+  return param_1;
+}
+
+

@@ -1,0 +1,80 @@
+
+/* ==== FUN_00579070 @ 00579070 ==== 
+ * signature: undefined FUN_00579070(void)
+ * body: 00579070-0057916b
+ */
+
+undefined4 * __thiscall FUN_00579070(undefined4 *param_1,byte param_2)
+
+{
+  int *piVar1;
+  undefined4 *puVar2;
+  
+  *param_1 = &PTR_FUN_0061271c;
+  puVar2 = (undefined4 *)param_1[0x3b];
+  if (puVar2 != (undefined4 *)0x0) {
+    piVar1 = puVar2 + 1;
+    *piVar1 = *piVar1 + -1;
+    if (*piVar1 == 0) {
+      (**(code **)*puVar2)(1);
+    }
+  }
+  param_1[0x3b] = 0;
+  thunk_FUN_00479b20(param_1[0x3d]);
+  thunk_FUN_00479b20(param_1[0x3e]);
+  puVar2 = (undefined4 *)param_1[0x3c];
+  if (puVar2 != (undefined4 *)0x0) {
+    piVar1 = puVar2 + 1;
+    *piVar1 = *piVar1 + -1;
+    if (*piVar1 == 0) {
+      (**(code **)*puVar2)(1);
+    }
+  }
+  puVar2 = (undefined4 *)param_1[0x3b];
+  if (puVar2 != (undefined4 *)0x0) {
+    piVar1 = puVar2 + 1;
+    *piVar1 = *piVar1 + -1;
+    if (*piVar1 == 0) {
+      (**(code **)*puVar2)(1);
+    }
+  }
+  puVar2 = (undefined4 *)param_1[0x3a];
+  if (puVar2 != (undefined4 *)0x0) {
+    piVar1 = puVar2 + 1;
+    *piVar1 = *piVar1 + -1;
+    if (*piVar1 == 0) {
+      (**(code **)*puVar2)(1);
+    }
+  }
+  puVar2 = (undefined4 *)param_1[0x39];
+  if (puVar2 != (undefined4 *)0x0) {
+    piVar1 = puVar2 + 1;
+    *piVar1 = *piVar1 + -1;
+    if (*piVar1 == 0) {
+      (**(code **)*puVar2)(1);
+    }
+  }
+  *param_1 = &PTR_FUN_0061253c;
+  FUN_00472b20();
+  if ((int *)param_1[0x28] != (int *)0x0) {
+    (**(code **)(*(int *)param_1[0x28] + 8))(1);
+  }
+  if ((int *)param_1[0x2c] != (int *)0x0) {
+    (**(code **)(*(int *)param_1[0x2c] + 8))(1);
+  }
+  puVar2 = (undefined4 *)param_1[0x2f];
+  if (puVar2 != (undefined4 *)0x0) {
+    piVar1 = puVar2 + 1;
+    *piVar1 = *piVar1 + -1;
+    if (*piVar1 == 0) {
+      (**(code **)*puVar2)(1);
+    }
+  }
+  FUN_00588870();
+  if ((param_2 & 1) != 0) {
+    thunk_FUN_00479b20(param_1);
+  }
+  return param_1;
+}
+
+

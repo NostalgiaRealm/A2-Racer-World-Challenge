@@ -9,6 +9,8 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { keepReads, noteReads } from './note-reads.mjs';
+
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const [target, ...rest] = process.argv.slice(2);
 const url = target === 'port' ? rest.shift() : null;
@@ -70,6 +72,8 @@ if (target === 'port') {
         await page.goto(url);
         await page.click('label:has(input[value="2004"])'); // the cars of the disc in the pictures of the original
         await page.click('[data-edition=nl]');
+        await page.waitForFunction(() => report.files);
+        await noteReads(page);
         await page.waitForFunction(() => report.renderer?.stats.scenes > 30, null, { timeout: 60000 });
         await page.keyboard.press('F9');
         await wait(3500);
@@ -78,6 +82,7 @@ if (target === 'port') {
             shoot: screen => page.screenshot({ path: join(out, screen + '.png') }),
         });
         if (name in SAVED) recordSave(name, Uint8Array.from(await page.evaluate(() => { const { data } = report.files.files.get(report.files._resolvePath('SaveGame.dat')), copy = new Uint8Array(data.size); data.read(0, copy); return [...copy]; })));
+        await keepReads(page, 'menu-' + name);
         const errors = await page.evaluate(() => report.errors);
         if (errors.length) throw new Error(errors[0]);
         await context.close();

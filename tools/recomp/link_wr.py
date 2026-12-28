@@ -122,7 +122,7 @@ def load(executable, inventory):
         old, new = bytes.fromhex(old), bytes.fromhex(new)
         require(image.mem[at:at + len(old)] == old, f'Unexpected code at {address:#x}')
         image.mem[at:at + len(new)] = new
-    with (inventory / 'noreturn_functions.csv').open() as source:
+    with (inventory / 'WR-2004.noreturn_functions.csv').open() as source:
         terminal = {int(row['address'], 16) for row in csv.DictReader(source) if row['external'] == 'false'}
     # __CxxThrowException never comes back.
     return image, terminal | {0x555CEC}
@@ -263,7 +263,7 @@ def add_guest_entry(context, resolve):
 
 def link(executable, inventory, trace=()):
     image, terminal = load(executable, inventory)
-    compiler = Compiler(image, inventory / 'functions.csv', terminal, ('Unwind@', 'Catch@', '__break'), {},
+    compiler = Compiler(image, inventory / 'WR-2004.functions.csv', terminal, ('Unwind@', 'Catch@', '__break'), {},
                         debug_ret=True, fpu_pc=53)
     compiler.trace_set = set(trace)
     callbacks = discover(compiler)
@@ -458,8 +458,8 @@ def link(executable, inventory, trace=()):
 def main():
     root = HERE.parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--executable', type=Path, default=root / 'original-game-decompiled/wr/WR.exe')
-    parser.add_argument('--inventory', type=Path, default=root / 'original-game-decompiled/wr')
+    parser.add_argument('--executable', type=Path, default=root / 'original-game-decompiled/original/WR-2004.exe')
+    parser.add_argument('--inventory', type=Path, default=root / 'original-game-decompiled/annotations')
     parser.add_argument('--trace', type=lambda text: int(text, 0), action='append', default=[])
     parser.add_argument('--output', type=Path, default=root / 'build/program')
     args = parser.parse_args()

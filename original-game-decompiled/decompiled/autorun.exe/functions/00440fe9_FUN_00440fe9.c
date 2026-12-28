@@ -1,0 +1,19 @@
+
+/* ==== FUN_00440fe9 @ 00440fe9 ==== 
+ * signature: int __register FUN_00440fe9(int param_1)
+ * body: 00440fe6-00441002
+ */
+
+int FUN_00440fe9(int param_1)
+
+{
+  for (; (param_1 != 0 && (*(char *)(param_1 + 0x89) == '\0')); param_1 = *(int *)(param_1 + 0x24))
+  {
+  }
+  if ((param_1 != 0) && ((*(byte *)(param_1 + 0x20) & 0x10) != 0)) {
+    param_1 = 0;
+  }
+  return param_1;
+}
+
+

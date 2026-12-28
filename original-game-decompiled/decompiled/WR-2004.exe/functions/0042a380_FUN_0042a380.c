@@ -1,0 +1,31 @@
+
+/* ==== FUN_0042a380 @ 0042a380 ==== 
+ * signature: undefined FUN_0042a380(void)
+ * body: 0042a380-0042a3f0
+ */
+
+void __thiscall FUN_0042a380(int param_1,float *param_2,int param_3)
+
+{
+  float fVar1;
+  float fVar2;
+  float fVar3;
+  int iVar4;
+  uint uVar5;
+  
+  uVar5 = (uint)*(ushort *)(param_3 + 2);
+  while (uVar5 = uVar5 - 1, -1 < (int)uVar5) {
+    iVar4 = *(int *)(*(int *)(param_3 + 4) + uVar5 * 4);
+    FUN_00435d80(*param_2);
+    FUN_004365f0();
+    fVar1 = *param_2;
+    fVar2 = *(float *)(param_1 + 8);
+    fVar3 = *(float *)(param_1 + 0xc);
+    *(float *)(iVar4 + 0xc0) = fVar1 * *(float *)(param_1 + 4) + *(float *)(iVar4 + 0xc0);
+    *(float *)(iVar4 + 0xc4) = fVar1 * fVar2 + *(float *)(iVar4 + 0xc4);
+    *(float *)(iVar4 + 200) = fVar1 * fVar3 + *(float *)(iVar4 + 200);
+  }
+  return;
+}
+
+

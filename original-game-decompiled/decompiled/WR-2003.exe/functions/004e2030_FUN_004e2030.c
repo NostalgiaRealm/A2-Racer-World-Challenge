@@ -1,0 +1,17 @@
+
+/* ==== FUN_004e2030 @ 004e2030 ==== 
+ * signature: undefined FUN_004e2030(void)
+ * body: 004e2030-004e205b
+ */
+
+void __fastcall FUN_004e2030(undefined4 *param_1)
+
+{
+  FUN_0047bb80(*param_1,(uint)*(ushort *)((int)param_1 + 6) << 2);
+  *(undefined2 *)(param_1 + 1) = 0;
+  *(undefined2 *)((int)param_1 + 6) = 0;
+  *param_1 = 0;
+  return;
+}
+
+

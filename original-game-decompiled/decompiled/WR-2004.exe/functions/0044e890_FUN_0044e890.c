@@ -1,0 +1,31 @@
+
+/* ==== FUN_0044e890 @ 0044e890 ==== 
+ * signature: undefined FUN_0044e890(void)
+ * body: 0044e890-0044e8eb
+ */
+
+int * FUN_0044e890(int param_1)
+
+{
+  int *piVar1;
+  int *piVar2;
+  
+  piVar1 = (int *)thunk_FUN_00479a60(param_1 * 0x18 + 4);
+  if (piVar1 == (int *)0x0) {
+    return (int *)0x0;
+  }
+  *piVar1 = param_1;
+  if (-1 < param_1 + -1) {
+    piVar2 = piVar1 + 2;
+    do {
+      *piVar2 = 8;
+      CRect::CRect((CRect *)(piVar2 + 1),0,0,0,0);
+      *piVar2 = 0x18;
+      piVar2 = piVar2 + 6;
+      param_1 = param_1 + -1;
+    } while (param_1 != 0);
+  }
+  return piVar1 + 1;
+}
+
+

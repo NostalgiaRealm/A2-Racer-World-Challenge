@@ -1,0 +1,20 @@
+
+/* ==== FUN_00432b50 @ 00432b50 ==== 
+ * signature: undefined FUN_00432b50(void)
+ * body: 00432b50-00432b70
+ */
+
+float10 FUN_00432b50(int param_1)
+
+{
+  undefined4 *puVar1;
+  float10 fVar2;
+  float10 fVar3;
+  
+  puVar1 = *(undefined4 **)(param_1 + 0x40);
+  fVar2 = (float10)(**(code **)**(undefined4 **)(param_1 + 0x44))();
+  fVar3 = (float10)(**(code **)*puVar1)();
+  return fVar3 * (float10)(float)fVar2;
+}
+
+

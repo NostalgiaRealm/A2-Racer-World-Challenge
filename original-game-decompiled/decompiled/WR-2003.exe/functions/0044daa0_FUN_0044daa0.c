@@ -1,0 +1,61 @@
+
+/* ==== FUN_0044daa0 @ 0044daa0 ==== 
+ * signature: undefined FUN_0044daa0(void)
+ * body: 0044daa0-0044dbc3
+ */
+
+uint __thiscall FUN_0044daa0(int param_1,int param_2)
+
+{
+  code *pcVar1;
+  uint uVar2;
+  uint uVar3;
+  
+  uVar2 = FUN_0058f1d0(param_2);
+  if (((((char)uVar2 != '\0') && (*(int *)(param_1 + 8) == *(int *)(param_2 + 8))) &&
+      (uVar2 = *(uint *)(param_1 + 0x10), uVar2 == *(uint *)(param_2 + 0x10))) &&
+     (((*(int *)(param_1 + 0x14) == *(int *)(param_2 + 0x14) &&
+       (*(int *)(param_1 + 0x1c) == *(int *)(param_2 + 0x1c))) &&
+      ((*(int *)(param_1 + 0x20) == *(int *)(param_2 + 0x20) &&
+       (*(int *)(param_1 + 0x28) == *(int *)(param_2 + 0x28))))))) {
+    pcVar1 = *(code **)(&DAT_00663c9c + uVar2 * 4);
+    uVar3 = 0;
+    if (*(int *)(param_1 + 8) != 0) {
+      do {
+        uVar2 = (*pcVar1)(*(int *)(*(int *)(param_1 + 0xc) + 4) * uVar3 + *(int *)(param_1 + 0xc),
+                          *(int *)(*(int *)(param_2 + 0xc) + 4) * uVar3 + *(int *)(param_2 + 0xc));
+        if ((char)uVar2 == '\0') goto LAB_0044dbbb;
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < *(uint *)(param_1 + 8));
+    }
+    pcVar1 = *(code **)(&DAT_00663c88 + *(int *)(param_1 + 0x1c) * 4);
+    uVar3 = 0;
+    if (*(int *)(param_1 + 0x14) != 0) {
+      do {
+        uVar2 = (*pcVar1)(*(int *)(*(int *)(param_1 + 0x18) + 4) * uVar3 + *(int *)(param_1 + 0x18),
+                          *(int *)(*(int *)(param_2 + 0x18) + 4) * uVar3 + *(int *)(param_2 + 0x18))
+        ;
+        if ((char)uVar2 == '\0') goto LAB_0044dbbb;
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < *(uint *)(param_1 + 0x14));
+    }
+    pcVar1 = *(code **)(&DAT_00663c74 + *(int *)(param_1 + 0x28) * 4);
+    uVar3 = 0;
+    uVar2 = 0;
+    if (*(int *)(param_1 + 0x20) != 0) {
+      do {
+        uVar2 = (*pcVar1)(*(int *)(*(int *)(param_1 + 0x24) + 4) * uVar3 + *(int *)(param_1 + 0x24),
+                          *(int *)(*(int *)(param_2 + 0x24) + 4) * uVar3 + *(int *)(param_2 + 0x24))
+        ;
+        if ((char)uVar2 == '\0') goto LAB_0044dbbb;
+        uVar2 = *(uint *)(param_1 + 0x20);
+        uVar3 = uVar3 + 1;
+      } while (uVar3 < uVar2);
+    }
+    return CONCAT31((int3)(uVar2 >> 8),1);
+  }
+LAB_0044dbbb:
+  return uVar2 & 0xffffff00;
+}
+
+

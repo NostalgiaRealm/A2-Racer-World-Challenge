@@ -1,0 +1,66 @@
+
+/* ==== FUN_0050cbd0 @ 0050cbd0 ==== 
+ * signature: undefined FUN_0050cbd0(void)
+ * body: 0050cbd0-0050cd5d
+ */
+
+void __thiscall FUN_0050cbd0(int param_1,float *param_2)
+
+{
+  int iVar1;
+  int iVar2;
+  undefined4 *puVar3;
+  undefined4 *puVar4;
+  
+  if (DAT_0063bc80 != '\0') {
+    if (((0.0 < *(float *)(param_1 + 0xa0)) && (*(int *)(param_1 + 0xdc) != -0x40800000)) &&
+       (*(float *)(param_1 + 0xa0) < *param_2 - *(float *)(param_1 + 0xdc))) {
+      FUN_0050d350();
+    }
+    if (((0.0 < *(float *)(param_1 + 0xa4)) && (*(int *)(param_1 + 0xe0) != -0x40800000)) &&
+       (*(float *)(param_1 + 0xa4) < *param_2 - *(float *)(param_1 + 0xe0))) {
+      FUN_0050d350();
+    }
+    FUN_0050d2c0();
+    FUN_0050c9f0(param_2);
+    if ((*(int *)(param_1 + 0xc0) != 0) && (*(int *)(*(int *)(param_1 + 0xc0) + 8) != 0)) {
+      if ((*(uint *)(param_1 + 8) >> 3 & 1) == 0) {
+        iVar1 = 0;
+      }
+      else {
+        iVar1 = *(int *)(param_1 + 0x6c);
+      }
+      FUN_004e4a90(iVar1 + 0x84);
+      if ((*(uint *)(param_1 + 8) >> 3 & 1) == 0) {
+        iVar1 = 0;
+      }
+      else {
+        iVar1 = *(int *)(param_1 + 0x6c);
+      }
+      puVar3 = (undefined4 *)(iVar1 + 0x60);
+      puVar4 = (undefined4 *)(*(int *)(*(int *)(param_1 + 0xc0) + 8) + 0x124);
+      for (iVar2 = 9; iVar2 != 0; iVar2 = iVar2 + -1) {
+        *puVar4 = *puVar3;
+        puVar3 = puVar3 + 1;
+        puVar4 = puVar4 + 1;
+      }
+      FUN_0049ddd0(param_2);
+    }
+    if ((*(int *)(param_1 + 0xc4) != 0) && (*(int *)(*(int *)(param_1 + 0xc4) + 8) != 0)) {
+      FUN_0049ddd0(param_2);
+    }
+    if ((*(int *)(param_1 + 200) != 0) && (*(int *)(*(int *)(param_1 + 200) + 8) != 0)) {
+      FUN_0049ddd0(param_2);
+    }
+    if ((*(int *)(param_1 + 0xcc) != 0) && (*(int *)(*(int *)(param_1 + 0xcc) + 8) != 0)) {
+      FUN_0049ddd0(param_2);
+    }
+    FUN_004a0800(param_2);
+    if (*(int *)(param_1 + 0x2c) != 0) {
+      FUN_0049d430(param_1);
+    }
+  }
+  return;
+}
+
+

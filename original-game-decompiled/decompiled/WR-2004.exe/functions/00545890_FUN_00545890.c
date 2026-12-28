@@ -1,0 +1,102 @@
+
+/* ==== FUN_00545890 @ 00545890 ==== 
+ * signature: undefined FUN_00545890(void)
+ * body: 00545890-00545a20
+ */
+
+int FUN_00545890(uint param_1,uint param_2,int param_3)
+
+{
+  int iVar1;
+  undefined1 uVar2;
+  bool bVar3;
+  char cVar4;
+  int iVar5;
+  int iVar6;
+  int iVar7;
+  int extraout_EDX;
+  uint uVar8;
+  undefined4 *puVar9;
+  undefined4 local_c;
+  undefined4 local_8;
+  undefined4 local_4;
+  
+  iVar6 = param_3;
+  iVar1 = *(int *)(param_3 + 0xc);
+  uVar8 = (uint)*(ushort *)(*(int *)(*(int *)(iVar1 + 0x60) + 0x14) + 0xc);
+  FUN_00545700(param_3,0);
+  iVar5 = FUN_004d39c0();
+  if ((param_1 == 2) || (param_1 == 0)) {
+    bVar3 = true;
+  }
+  else {
+    bVar3 = false;
+  }
+  if ((param_1 == 2) || (param_1 == 3)) {
+    uVar2 = 1;
+  }
+  else {
+    uVar2 = 0;
+  }
+  param_3 = CONCAT31(param_3._1_3_,*(char *)(*(int *)(*(int *)(iVar6 + 0xc) + 0x54) + 0x11) == '\0')
+  ;
+  iVar6 = FUN_00545700(iVar6,0);
+  iVar6 = *(int *)(*(int *)(iVar6 + 0xa0) + 8);
+  local_c = *(undefined4 *)(iVar6 + 0x1c0);
+  local_8 = *(undefined4 *)(iVar6 + 0x1c4);
+  local_4 = *(undefined4 *)(iVar6 + 0x1c8);
+  if (bVar3) {
+    param_1 = param_2 * 2;
+  }
+  else {
+    param_1 = param_2;
+  }
+  if ((int)uVar8 >> 1 < (int)param_1) {
+    param_1 = (int)uVar8 >> 1;
+  }
+  if ((char)param_3 == '\0') {
+    bVar3 = !bVar3;
+  }
+  iVar6 = FUN_0055420a();
+  iVar6 = iVar6 % 3 + 9;
+  do {
+    if ((int)param_1 <= iVar6) {
+      return 0;
+    }
+    if (bVar3) {
+      iVar7 = iVar6 + iVar5;
+      if ((int)uVar8 <= iVar7) {
+        iVar7 = iVar7 - uVar8;
+      }
+    }
+    else {
+      iVar7 = iVar5 - iVar6;
+      if (iVar7 < 0) {
+        iVar7 = iVar7 + uVar8;
+      }
+    }
+    param_2 = param_2 & 0xffffff00;
+    puVar9 = (undefined4 *)0x0;
+    iVar7 = FUN_00545a30(iVar1,iVar7,&param_2);
+    if ((char)param_2 == '\0') {
+      cVar4 = FUN_00544f10(iVar7 + 8,&local_c);
+      if (cVar4 != '\0') {
+        param_2 = CONCAT31(param_2._1_3_,1);
+        puVar9 = &local_c;
+        iVar7 = extraout_EDX;
+        goto LAB_005459e7;
+      }
+    }
+    else {
+LAB_005459e7:
+      iVar7 = FUN_00544e80(iVar7,uVar2,puVar9);
+      if (iVar7 != 0) {
+        return iVar7;
+      }
+    }
+    iVar7 = FUN_0055420a();
+    iVar6 = iVar6 + 1 + iVar7 % 3;
+  } while( true );
+}
+
+

@@ -1,0 +1,35 @@
+
+/* ==== FUN_004fc5e0 @ 004fc5e0 ==== 
+ * signature: undefined FUN_004fc5e0(void)
+ * body: 004fc5e0-004fc62a
+ */
+
+void FUN_004fc5e0(int *param_1,int *param_2)
+
+{
+  int *piVar1;
+  undefined4 *puVar2;
+  
+  for (; param_1 != param_2; param_1 = param_1 + 6) {
+    FUN_004780a0();
+    puVar2 = (undefined4 *)param_1[1];
+    if (puVar2 != (undefined4 *)0x0) {
+      piVar1 = puVar2 + 1;
+      *piVar1 = *piVar1 + -1;
+      if ((*piVar1 == 0) && (puVar2 != (undefined4 *)0x0)) {
+        (**(code **)*puVar2)(1);
+      }
+    }
+    puVar2 = (undefined4 *)*param_1;
+    if (puVar2 != (undefined4 *)0x0) {
+      piVar1 = puVar2 + 1;
+      *piVar1 = *piVar1 + -1;
+      if ((*piVar1 == 0) && (puVar2 != (undefined4 *)0x0)) {
+        (**(code **)*puVar2)(1);
+      }
+    }
+  }
+  return;
+}
+
+

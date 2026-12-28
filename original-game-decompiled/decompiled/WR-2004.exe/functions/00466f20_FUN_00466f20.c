@@ -1,0 +1,29 @@
+
+/* ==== FUN_00466f20 @ 00466f20 ==== 
+ * signature: undefined FUN_00466f20(void)
+ * body: 00466f20-00466f74
+ */
+
+undefined4 * __thiscall FUN_00466f20(undefined4 *param_1,undefined4 param_2,undefined1 param_3)
+
+{
+  param_1[1] = 0;
+  *param_1 = &PTR_FUN_00609f74;
+  param_1[2] = 0;
+  FUN_00475e60(param_2);
+  *(undefined1 *)((int)param_1 + 0x11) = 0;
+  *(undefined1 *)(param_1 + 4) = param_3;
+  *(undefined4 *)((int)param_1 + 0x12) = 0;
+  *(undefined2 *)((int)param_1 + 0x16) = 0;
+  *(undefined2 *)(param_1 + 6) = 0;
+  *(undefined4 *)((int)param_1 + 0x1a) = 0;
+  *(undefined2 *)((int)param_1 + 0x1e) = 0;
+  *(undefined2 *)(param_1 + 8) = 0;
+  param_1[9] = 0;
+  param_1[10] = 0;
+  param_1[0xb] = 0;
+  *param_1 = &PTR_FUN_0060ac04;
+  return param_1;
+}
+
+

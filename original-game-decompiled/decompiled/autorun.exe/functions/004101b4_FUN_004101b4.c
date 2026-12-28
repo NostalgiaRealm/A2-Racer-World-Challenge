@@ -1,0 +1,23 @@
+
+/* ==== FUN_004101b4 @ 004101b4 ==== 
+ * signature: undefined __register FUN_004101b4(void)
+ * body: 004101b4-004101c9
+ */
+
+void FUN_004101b4(void)
+
+{
+  int unaff_EBP;
+  undefined4 *in_FS_OFFSET;
+  undefined4 in_stack_00000000;
+  undefined4 uStack00000004;
+  code *pcStack00000008;
+  
+  *in_FS_OFFSET = in_stack_00000000;
+  pcStack00000008 = FUN_004101d1;
+  uStack00000004 = 0x4101c9;
+  FUN_004039e8((int *)(unaff_EBP + -8));
+  return;
+}
+
+

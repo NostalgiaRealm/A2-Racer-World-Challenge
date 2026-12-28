@@ -1,0 +1,17 @@
+
+/* ==== FUN_0049d730 @ 0049d730 ==== 
+ * signature: undefined FUN_0049d730(void)
+ * body: 0049d730-0049d74d
+ */
+
+undefined4 __thiscall FUN_0049d730(undefined4 param_1,byte param_2)
+
+{
+  FUN_0049d750();
+  if ((param_2 & 1) != 0) {
+    thunk_FUN_00479b20(param_1);
+  }
+  return param_1;
+}
+
+

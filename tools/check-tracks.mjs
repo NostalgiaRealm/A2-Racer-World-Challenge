@@ -3,6 +3,7 @@
 //   node tools/check-tracks.mjs URL FOLDER [first [last]]   pictures go to FOLDER
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { keepReads, noteReads } from './note-reads.mjs';
 
 const [url, folder, first = 0, last = 16] = process.argv.slice(2);
 mkdirSync(folder, { recursive: true });
@@ -17,6 +18,8 @@ await Promise.all(Array.from({ length: 4 }, async () => {
         await page.goto(url);
         await page.click(`label:has(input[value="${cars}"])`);
         await page.click(`[data-edition=${edition}]`);
+        await page.waitForFunction(() => report.files);
+        await noteReads(page);
         await page.waitForFunction(() => report.renderer?.stats.scenes > 30, null, { timeout: 60000 });
         await page.waitForTimeout(2500);
         await tap('Enter');
@@ -30,6 +33,7 @@ await Promise.all(Array.from({ length: 4 }, async () => {
         await page.screenshot({ path: `${folder}/${String(track).padStart(2, '0')}.png` });
         const result = await page.evaluate(() => ({ race: report.renderer.stats.race, errors: report.errors, early: report.data.early,
             pack: performance.getEntriesByType('resource').map(entry => /track\d+/.exec(entry.name)?.[0]).filter(Boolean).join(), rate: report.renderer.stats.frames }));
+        await keepReads(page, `track-${track}-${cars}`);
         const pass = result.race && !result.errors.length && !result.early.length;
         if (!pass) failed++;
         console.log(pass ? 'PASS' : 'FAIL', track, edition, cars, JSON.stringify(result));

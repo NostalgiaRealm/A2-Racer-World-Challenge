@@ -1,0 +1,21 @@
+
+/* ==== FUN_00431f60 @ 00431f60 ==== 
+ * signature: undefined FUN_00431f60(void)
+ * body: 00431f60-00431f71
+ */
+
+undefined4 * __fastcall FUN_00431f60(undefined4 *param_1)
+
+{
+  int iVar1;
+  undefined4 *puVar2;
+  
+  puVar2 = param_1;
+  for (iVar1 = 0x15; iVar1 != 0; iVar1 = iVar1 + -1) {
+    *puVar2 = 0;
+    puVar2 = puVar2 + 1;
+  }
+  return param_1;
+}
+
+

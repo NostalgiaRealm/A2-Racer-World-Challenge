@@ -1,0 +1,23 @@
+
+/* ==== FUN_0058c740 @ 0058c740 ==== 
+ * signature: undefined FUN_0058c740(void)
+ * body: 0058c740-0058c7a1
+ */
+
+undefined4
+FUN_0058c740(undefined4 param_1,float param_2,undefined4 param_3,undefined4 param_4,
+            undefined4 param_5,undefined4 param_6)
+
+{
+  undefined4 uVar1;
+  undefined1 local_20 [16];
+  undefined1 local_10 [16];
+  
+  uVar1 = FUN_005acee0(local_20,param_2,param_4,param_5);
+  uVar1 = FUN_005acee0(local_10,param_2,param_3,param_6,uVar1);
+  param_2 = (1.0 - param_2) * param_2;
+  FUN_005acee0(param_1,param_2 + param_2,uVar1);
+  return param_1;
+}
+
+

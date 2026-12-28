@@ -1,0 +1,86 @@
+
+/* ==== FUN_0059d370 @ 0059d370 ==== 
+ * signature: undefined FUN_0059d370(void)
+ * body: 0059d370-0059d523
+ */
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+float10 __thiscall FUN_0059d370(int param_1,float param_2)
+
+{
+  byte bVar1;
+  float fVar2;
+  uint uVar3;
+  float10 fVar4;
+  
+  if (*(float *)(param_1 + 0x1c) == -3.4028235e+38) {
+    *(float *)(param_1 + 0x1c) = param_2;
+  }
+  if (*(float *)(param_1 + 0x20) == -3.4028235e+38) {
+    *(undefined4 *)(param_1 + 0x24) = 0;
+    if ((*(byte *)(param_1 + 8) & 1) == 1) {
+      fVar4 = (float10)0.0;
+    }
+    else {
+      fVar4 = (float10)param_2;
+    }
+  }
+  else {
+    fVar4 = (float10)param_2 - (float10)*(float *)(param_1 + 0x20);
+  }
+  fVar4 = fVar4 * (float10)*(float *)(param_1 + 0xc) + (float10)*(float *)(param_1 + 0x24);
+  *(float *)(param_1 + 0x20) = param_2;
+  *(float *)(param_1 + 0x24) = (float)fVar4;
+  fVar4 = fVar4 + (float10)*(float *)(param_1 + 0x10);
+  bVar1 = *(byte *)(param_1 + 8) >> 1;
+  uVar3 = bVar1 & 3;
+  if ((((_DAT_00658770 == *(float *)(param_1 + 0x18)) &&
+       (_DAT_0065852c == *(float *)(param_1 + 0x14))) && ((float10)_DAT_006589d8 == fVar4)) &&
+     (DAT_006437d0 == uVar3)) {
+    return (float10)_DAT_006587f0;
+  }
+  _DAT_00658770 = *(float *)(param_1 + 0x18);
+  _DAT_0065852c = *(float *)(param_1 + 0x14);
+  _DAT_006589d8 = (float)fVar4;
+  DAT_006437d0 = uVar3;
+  if ((bVar1 & 3) == 0) {
+    fVar2 = *(float *)(param_1 + 0x18) - *(float *)(param_1 + 0x14);
+    if (fVar2 != 0.0) {
+      fVar4 = (float10)FUN_0055489a();
+      fVar4 = fVar4 + (float10)*(float *)(param_1 + 0x14);
+      if (fVar4 < (float10)0.0) {
+        fVar4 = fVar4 + (float10)fVar2;
+      }
+      goto LAB_0059d4ec;
+    }
+  }
+  else {
+    if (uVar3 != 1) goto LAB_0059d4ec;
+    fVar2 = *(float *)(param_1 + 0x18) - *(float *)(param_1 + 0x14);
+    if (fVar2 != 0.0) {
+      fVar4 = (float10)FUN_0055489a();
+      if (fVar4 < (float10)0.0) {
+        fVar4 = fVar4 + (float10)(fVar2 + fVar2);
+      }
+      if ((float10)fVar2 < fVar4) {
+        fVar4 = (float10)(fVar2 + fVar2) - fVar4;
+      }
+      fVar4 = fVar4 + (float10)*(float *)(param_1 + 0x14);
+      goto LAB_0059d4ec;
+    }
+  }
+  fVar4 = (float10)*(float *)(param_1 + 0x14);
+LAB_0059d4ec:
+  if ((float10)*(float *)(param_1 + 0x18) < fVar4) {
+    _DAT_006587f0 = *(float *)(param_1 + 0x18);
+    return (float10)*(float *)(param_1 + 0x18);
+  }
+  if (fVar4 < (float10)*(float *)(param_1 + 0x14)) {
+    fVar4 = (float10)*(float *)(param_1 + 0x14);
+  }
+  _DAT_006587f0 = (float)fVar4;
+  return fVar4;
+}
+
+

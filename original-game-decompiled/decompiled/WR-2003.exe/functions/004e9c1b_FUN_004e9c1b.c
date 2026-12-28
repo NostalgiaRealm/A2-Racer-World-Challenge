@@ -1,0 +1,14 @@
+
+/* ==== FUN_004e9c1b @ 004e9c1b ==== 
+ * signature: undefined FUN_004e9c1b(void)
+ * body: 004e9c1b-004e9c1f
+ */
+
+void FUN_004e9c1b(void)
+
+{
+                    /* WARNING: Subroutine does not return */
+  FUN_004057e9();
+}
+
+

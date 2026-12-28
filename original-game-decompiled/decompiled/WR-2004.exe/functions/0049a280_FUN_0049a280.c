@@ -1,0 +1,51 @@
+
+/* ==== FUN_0049a280 @ 0049a280 ==== 
+ * signature: undefined FUN_0049a280(void)
+ * body: 0049a280-0049a333
+ */
+
+undefined4 * FUN_0049a280(void)
+
+{
+  undefined4 *puVar1;
+  
+  puVar1 = (undefined4 *)thunk_FUN_00479a60(0xb8);
+  if (puVar1 != (undefined4 *)0x0) {
+    puVar1[1] = 0;
+    puVar1[4] = 0;
+    puVar1[5] = 0;
+    puVar1[6] = 0;
+    *(undefined1 *)(puVar1 + 3) = 1;
+    puVar1[7] = 0;
+    *(undefined2 *)(puVar1 + 8) = 0;
+    *(undefined2 *)((int)puVar1 + 0x22) = 0;
+    puVar1[9] = 0;
+    puVar1[10] = 0;
+    *(undefined2 *)(puVar1 + 0xb) = 0;
+    *(undefined2 *)((int)puVar1 + 0x2e) = 0;
+    puVar1[0xc] = 0;
+    puVar1[0xd] = 0;
+    *(undefined2 *)(puVar1 + 0xe) = 0;
+    *(undefined2 *)((int)puVar1 + 0x3a) = 0;
+    puVar1[0xf] = 0;
+    puVar1[0x10] = 0;
+    puVar1[0x1d] = 0;
+    puVar1[0x1e] = 0;
+    puVar1[0x23] = 0;
+    puVar1[0x24] = 0;
+    puVar1[0x25] = 0;
+    puVar1[0x26] = 0;
+    puVar1[0x27] = 0;
+    puVar1[0x28] = 0;
+    puVar1[0x29] = 0xfffffe0c;
+    puVar1[0x2a] = 500;
+    puVar1[0x2b] = 0xfffffe0c;
+    puVar1[0x2c] = 500;
+    puVar1[0x2d] = 0x3f000000;
+    *puVar1 = &PTR_FUN_0060c11c;
+    return puVar1;
+  }
+  return (undefined4 *)0x0;
+}
+
+
