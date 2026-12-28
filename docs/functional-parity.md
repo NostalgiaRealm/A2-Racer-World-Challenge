@@ -45,6 +45,7 @@ Tested in the reduced scope of this project. Full parity with the original is no
 | Downloads (`check-downloads.mjs`) | 11 requests to the menu, 14 to the first race. Files cut short, dropped connections, 429 and 503 are all asked for again, in three browsers |
 | Developer section (`check-developer.mjs`) | Cheat, restored save, shop demo |
 | Desktop packages | See the release notes |
+| Live website, 28 December 2026 | A race in Chromium, Firefox and WebKit on the public address. All 52 served files equal the build, also through gzip where used; ranges, 404 and 416 follow the server's rules |
 
 ## Not tested
 
