@@ -53,6 +53,10 @@ MESH_FORMAT = 0xF0000
 CULL_WIDEN, CULL_RESTORE, CULL_SAVED, CULL_SCALE = 0x56C8B7, 0x56CC8C, 0xF0010, 0xF0020
 FRUSTUM = 0x158  # left, right, top, bottom
 
+# Each human driver still works out the vibration of the PlayStation 2 release, but this program has
+# no actuator to send it to. The driver's update leaves its address here (last one first).
+DRIVER_UPDATE, DRIVERS = 0x53C800, 0xF0030
+
 # Qhull leaves flat input through longjmp. See web/recompiled/guest-continuations.mjs.
 QHULL_GUARD, QHULL_RESUME, QHULL_BUFFER = 0x5DBC50, 0x5DBCE6, 0x6595C4
 LONGJMP, LONGJMP_BRANCH = 0x606CE8, 0x606D5D
@@ -309,6 +313,9 @@ def link(executable, inventory, trace=()):
             if i.addr == CULL_RESTORE:
                 for side in range(4):
                     c.get(R.L_EBX); c.i32(CULL_SAVED + 4 * side); c.mem(W.I32_LOAD); c.mem(W.I32_STORE, FRUSTUM + 4 * side)
+            if i.addr == DRIVER_UPDATE:
+                c.i32(DRIVERS + 4); c.i32(DRIVERS); c.mem(W.I32_LOAD); c.mem(W.I32_STORE)
+                c.i32(DRIVERS); c.get(R.L_ECX); c.mem(W.I32_STORE)
             if i.mn != 'cpuid':
                 return super().insn(i, live, block, index)
             # A scalar x87 processor: NetImmerse then keeps to its plain routines.
@@ -398,7 +405,7 @@ def link(executable, inventory, trace=()):
         require(module.add_func(context.type0, R.LOCALS_DECL, body, function.name) == indices[address], 'Index changed')
         table.append(context.func_idx[address])
     require(len(table) <= 0x10000, 'Procedure table exceeds the 16 bit map')
-    for address in (START, PUMP, QHULL_GUARD, QHULL_RESUME, LONGJMP, MESH_KEY, CULL_WIDEN & ~0xF, COLLISION_RESPONSE):
+    for address in (START, PUMP, QHULL_GUARD, QHULL_RESUME, LONGJMP, MESH_KEY, CULL_WIDEN & ~0xF, DRIVER_UPDATE, COLLISION_RESPONSE):
         require(address in indices and address not in unsupported,
                 f'{address:#x} must compile: {unsupported.get(address)}')
     module.table_size = len(table)
@@ -419,7 +426,7 @@ def link(executable, inventory, trace=()):
     metadata = {
         'schema': 1, 'program': 'WR.exe', 'imageSha256': image.sha256, 'imageBase': image.base, 'imageEnd': image.end,
         'wasmSha256': sha(wasm), 'layout': {name: getattr(R, name) for name in layout}, 'imports': rows,
-        'cullScale': CULL_SCALE, 'qhullContinuation': {'buffer': QHULL_BUFFER, 'resume': QHULL_RESUME},
+        'cullScale': CULL_SCALE, 'drivers': DRIVERS, 'qhullContinuation': {'buffer': QHULL_BUFFER, 'resume': QHULL_RESUME},
     }
     details = {
         'patches': [{'address': hex(a), 'original': o, 'replacement': n, 'reason': why} for a, o, n, why in PATCHES],
