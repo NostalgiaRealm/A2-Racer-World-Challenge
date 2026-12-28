@@ -68,6 +68,7 @@ export async function play({ canvas, edition, cars, ini = [], downloads, onProgr
 
     game = await createGame(link, program, files, {
         onTexture: (handle, value) => renderer.onTexture(handle, value),
+        onVisibility: (name, asked) => renderer.visibility(name, asked),
         onBufferRelease: buffer => renderer.onBufferRelease(buffer),
         drawIndexed: op => renderer.drawIndexed(op),
         clear: op => renderer.clear(op),

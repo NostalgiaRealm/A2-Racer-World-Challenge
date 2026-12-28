@@ -19,21 +19,25 @@ export class MemoryData {
 
 /** A large file put together from pieces of packs: rows of [offset, length, pack, pack offset].
     `pack` gives the bytes of a pack, undefined if it is still to come, null if it never will.
-    A fifth value names a pack that will be read soon after this one. */
+    A fifth value names a pack that will be read soon after this one. `beyond` tells whether a pack
+    is one the program does not want: its file buffer only runs on into it from what it did want. */
 export class PackedData {
     #rows;
     #pack;
     #missing;
     #seen;
-    constructor(size, rows, pack, missing, seen) {
+    #beyond;
+    #end = -1;
+    constructor(size, rows, pack, missing, seen, beyond) {
         this.size = size;
         this.#rows = rows.toSorted((a, b) => a[0] - b[0]);
         this.#pack = pack;
         this.#missing = missing;
         this.#seen = seen;
+        this.#beyond = beyond;
     }
     read(offset, output) {
-        const end = offset + output.length;
+        const end = offset + output.length, runsOn = offset === this.#end;
         let low = 0, high = this.#rows.length;
         while (low < high) {
             const middle = (low + high) >> 1;
@@ -45,17 +49,18 @@ export class PackedData {
             if (soon) this.#seen?.(soon);
             const bytes = this.#pack(name);
             // Nothing this edition uses: the program's file buffer only runs over it. It gets zeros.
-            if (bytes === null) continue;
+            if (bytes === null || (!bytes && runsOn && this.#beyond?.(name))) continue;
             if (!bytes) {
                 // The program's file buffer runs on into the next piece. It gets the part
                 // that is here, as from a slow disc, and asks again if it wants the rest.
-                if (start > offset) return start - offset;
-                this.#missing?.(name);
+                if (start > offset) return (this.#end = start) - offset;
+                this.#missing?.(name, offset, output.length);
                 return false;
             }
             const from = Math.max(start, offset), to = Math.min(start + length, end);
             output.set(bytes.subarray(at + from - start, at + to - start), from - offset);
         }
+        this.#end = end;
         return output.length;
     }
 }

@@ -87,6 +87,7 @@ export class Direct3D7Host {
     #vertexBuffers = new Map();
     #findVertexBuffer;
     #drawViews = new WeakMap();
+    #inOrder = new Map();
     #stateCopies = new Array(2048);
     #absoluteMemory;
 
@@ -100,7 +101,7 @@ export class Direct3D7Host {
     registerDevice(receiver, renderTarget = 0) {
         const device = { stages: Array.from({ length: MAX_TEXTURE_STAGES }, () => new Map()),
             textures: new Uint32Array(MAX_TEXTURE_STAGES), transforms: new Map(), renderStates: new Map(),
-            material: null, viewport: null, inScene: false, renderTarget, camera: 'unknown', savedCameras: [],
+            material: null, viewport: null, inScene: false, renderTarget, offscreen: null, camera: 'unknown', savedCameras: [],
             lights: new Map(), enabledLights: new Set(), lightRevision: 0 };
         this.#devices.set(receiver, device);
         return device;
@@ -312,6 +313,23 @@ export class Direct3D7Host {
         if (!device?.inScene) return E_INVALIDARG;
         device.inScene = false;
         return S_OK;
+    }
+
+    /** Corners in the order they are stored: the rear-view mirror and the test squares of the lamps. */
+    drawPrimitiveVB(esp) {
+        const stack = this.#stack(esp, 7);
+        const [provenance, receiver, primitive, buffer, start, vertexCount, flags] = Array.from({ length: 7 }, (_, n) => stack.getUint32(n * 4, true));
+        const device = this.#devices.get(receiver);
+        const vertexBuffer = this.#findVertexBuffer?.(buffer) ?? this.#vertexBuffers.get(buffer);
+        if (!device || !vertexBuffer || primitive < 1 || primitive > 6) return E_INVALIDARG;
+        const { address, byteLength, fvf, stride } = vertexBuffer;
+        if (vertexCount > 0xffff || (start + vertexCount) * stride > byteLength) return E_INVALIDARG;
+        if (!vertexCount) return S_OK;
+        if (!this.#drawIndexed) return E_NOTIMPL;
+        let order = this.#inOrder.get(vertexCount);
+        if (!order) this.#inOrder.set(vertexCount, order = { vertexCount, bytes: new DataView(Uint16Array.from({ length: vertexCount }, (_, n) => n).buffer) });
+        return this.#drawIndexed({ device, primitive, vertices: new DataView(stack.buffer, address + start * stride, vertexCount * stride), vertexCount,
+            stride, fvf, indices: order.bytes, indexCount: vertexCount, flags, provenance, vertexBuffer, indexStamp: order }) ?? S_OK;
     }
 
     drawIndexedPrimitiveVB(esp) {

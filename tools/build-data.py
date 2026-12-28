@@ -23,6 +23,7 @@ def soon(name):
 
 
 def pack_of(name, release):
+    """Not for data that several tracks share: that goes with the start, see main."""
     if name == 'russian': return name
     if soon(name): return 'start' if release == '2004' else 'start-' + release
     if m := re.match(r'data/tracks/(track\d+)/', name): return m[1]
@@ -76,11 +77,19 @@ def main():
         disc = args.media / folder / 'disc'
         image = next(p for p in disc.iterdir() if p.name.lower() == 'wr.img').read_bytes()
         members = json.loads((args.media / folder / 'members.json').read_text())
+        # The game reads one track at a time, and only its own pack is there then.
+        users = {}
+        for name, m in members.items():
+            if track := re.match(r'data/tracks/(track\d+)/', name):
+                users.setdefault(sha(image[m['offsets'][0]:m['offsets'][0] + m['stored']]), set()).add(track[1])
+        shared = {key for key, tracks in users.items() if len(tracks) > 1}
         rows, covered = [], []
         for name, m in sorted(members.items()):
             for at in m['offsets']:
                 data = image[at:at + m['stored']]
-                pack, offset = store(name, data, release)
+                pack, offset = store('data/shared' if sha(data) in shared else name, data, release)
+                track = re.match(r'data/tracks/(track\d+)/', name)
+                if track and not pack.startswith('start') and pack != track[1]: raise SystemExit(f'{name} would be missing: it is in {pack}')
                 if data:
                     rows.append([at, len(data), pack, offset] + ([soon(name)[1]] if soon(name) else []))
                     covered.append((at, at + len(data)))

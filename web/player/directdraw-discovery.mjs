@@ -50,7 +50,7 @@ export class DirectDrawDiscovery {
     #devices = new Map();
     #exclusive;
 
-    constructor(machine, { scratchBase, findWindow, heap, present, clear, drawIndexed, onTexture, onBufferRelease, displayModes = DEFAULT_MODES }) {
+    constructor(machine, { scratchBase, findWindow, heap, present, clear, drawIndexed, onTexture, onVisibility, onBufferRelease, displayModes = DEFAULT_MODES }) {
         const { STACK_LOW, STACK_TOP } = machine.layout;
         this.#machine = machine;
         this.#view = machine.view;
@@ -84,7 +84,7 @@ export class DirectDrawDiscovery {
         writeSurfaceDescription(this.#view, scratchBase + 0x180, this.#modes[0]);
 
         if (findWindow) {
-            this.#surfaces = new DirectDrawSurfaces(machine, { scratchBase: scratchBase + WORKSPACE_BYTES, findWindow, heap, present, onTexture });
+            this.#surfaces = new DirectDrawSurfaces(machine, { scratchBase: scratchBase + WORKSPACE_BYTES, findWindow, heap, present, onTexture, onVisibility });
             if (heap) this.#vertexBuffers = new Direct3D7VertexBuffers(machine, { heap, onRelease: onBufferRelease });
             this.#renderer = new Direct3D7Host(() => machine.view, drawIndexed, {
                 clear, findVertexBuffer: receiver => this.#vertexBuffers?.findVertexBuffer(receiver),
@@ -336,12 +336,13 @@ export class DirectDrawDiscovery {
             [0x00, 'QueryInterface', 3, this.#queryDevice], [0x04, 'AddRef', 1, this.#retainDevice],
             [0x08, 'Release', 1, this.#releaseDevice], [0x0c, 'GetCaps', 2, this.#deviceCaps],
             [0x10, 'EnumTextureFormats', 3, this.#enumTextures], [0x1c, 'GetDirect3D', 2, this.#getParent],
+            [0x20, 'SetRenderTarget', 3, this.#setRenderTarget],
         ]);
         for (const [offset, method, count] of [
             [0x14, 'BeginScene', 1], [0x18, 'EndScene', 1], [0x28, 'Clear', 7], [0x2c, 'SetTransform', 3],
             [0x30, 'GetTransform', 3], [0x34, 'SetViewport', 2], [0x40, 'SetMaterial', 2],
             [0x48, 'SetLight', 3], [0x50, 'SetRenderState', 3], [0xb0, 'LightEnable', 3],
-            [0x80, 'DrawIndexedPrimitiveVB', 8],
+            [0x7c, 'DrawPrimitiveVB', 6], [0x80, 'DrawIndexedPrimitiveVB', 8],
             [0x8c, 'SetTexture', 3], [0x94, 'SetTextureStageState', 4],
             [0x98, 'ValidateDevice', 2],
         ]) {
@@ -384,6 +385,16 @@ export class DirectDrawDiscovery {
         if (!device || !this.#valid(output, 4)) return E_INVALIDARG;
         this.#addRef(device.parent);
         this.#put(output, device.parent);
+        return S_OK;
+    }
+
+    #setRenderTarget(receiver, target, flags) {
+        const device = this.#devices.get(receiver);
+        if (!device || flags || !this.#surfaces.retainRenderTarget(target, this.#objects.get(device.parent))) return E_INVALIDARG;
+        const previous = device.target;
+        device.target = target;
+        device.state.offscreen = this.#surfaces.targetTexture(target);
+        this.#surfaces.releaseRenderTarget(previous);
         return S_OK;
     }
 

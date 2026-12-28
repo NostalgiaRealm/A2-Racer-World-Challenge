@@ -25,7 +25,7 @@ const EMPTY_COMMAND_LINE = 0x31000;
 
 /** Bind the original program to its installed files in one guest address space. */
 export async function createGame(link, program, vfs, {
-    onCursorVisibility, onMessage, onTexture, onBufferRelease, onInputCall, drawIndexed, clear, present, trace, audioContext, destination,
+    onCursorVisibility, onMessage, onTexture, onVisibility, onBufferRelease, onInputCall, drawIndexed, clear, present, trace, audioContext, destination,
     openMovie, onMovieChange, onMovieError, profile, onProfileIO, onFileOpen, onSoundRead, openSong,
 } = {}) {
     if (link.program !== 'WR.exe') throw new Error('Expected the compiled World Challenge program');
@@ -69,7 +69,7 @@ export async function createGame(link, program, vfs, {
     const messages = new Win32Messages(machine, windows, { lastError }).bind(link.imports);
     const pump = new FramePump(machine, messages);
     const graphics = new DirectDrawDiscovery(machine, {
-        scratchBase: 0x34000, findWindow: hwnd => windows.window(hwnd), heap, onTexture, onBufferRelease, drawIndexed, clear, present,
+        scratchBase: 0x34000, findWindow: hwnd => windows.window(hwnd), heap, onTexture, onVisibility, onBufferRelease, drawIndexed, clear, present,
     });
     bindWin32Modules(machine, { 'DDRAW.DLL': graphics.bind() }, { lastError });
     const movies = openMovie ? new AMStreamHost(machine, {

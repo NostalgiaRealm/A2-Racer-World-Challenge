@@ -62,13 +62,13 @@ export class Direct3D7VertexBuffers {
         if (!this.#contains(output, 4)) return E_INVALIDARG;
         const view = this.#machine.view;
         const validDescriptor = this.#contains(descriptor, DESC_BYTES);
-        const size = validDescriptor ? view.getUint32(descriptor, true) : 0;
         const caps = validDescriptor ? view.getUint32(descriptor + 4, true) : 0;
         const fvf = validDescriptor ? view.getUint32(descriptor + 8, true) : 0;
         const vertexCount = validDescriptor ? view.getUint32(descriptor + 12, true) : 0;
         view.setUint32(output, 0, true);
         if (this.#disposed) return DDERR_INVALIDOBJECT;
-        if (size !== DESC_BYTES || flags !== 0 || !vertexCount || (caps & ~VB_CAPS)) return E_INVALIDARG;
+        // Direct3D 7 never looks at the size field: the game leaves it at 0 for the rear-view mirror.
+        if (!validDescriptor || flags !== 0 || !vertexCount || (caps & ~VB_CAPS)) return E_INVALIDARG;
 
         let stride;
         try {

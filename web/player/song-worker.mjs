@@ -1,4 +1,4 @@
-// Decodes the game's long recordings (Microsoft IMA ADPCM) away from the game itself.
+// Decodes the game's long recordings (Microsoft IMA ADPCM, one plain 16 bit) away from the game itself.
 const IMA_INDEX = [-1, -1, -1, -1, 2, 4, 6, 8];
 const IMA_STEP = [
     7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118,
@@ -42,9 +42,15 @@ function decode(bytes, channels, align) {
     return planes;
 }
 
-self.onmessage = ({ data: { bytes, channels, align, port } }) => {
+/** Plain 16 bit samples. */
+function spread(bytes, channels) {
+    const samples = new Int16Array(bytes.buffer, bytes.byteOffset, bytes.length >> 1);
+    return Array.from({ length: channels }, (_, channel) => Float32Array.from({ length: samples.length / channels }, (_, at) => samples[at * channels + channel] / 32768));
+}
+
+self.onmessage = ({ data: { bytes, plain, channels, align, port } }) => {
     try {
-        const planes = decode(bytes, channels, align);
+        const planes = plain ? spread(bytes, channels) : decode(bytes, channels, align);
         port.postMessage({ planes }, planes.map(plane => plane.buffer));
     } catch (error) {
         port.postMessage({ error: String(error) });

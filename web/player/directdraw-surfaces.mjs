@@ -17,6 +17,8 @@ const DDERR_NOEXCLUSIVEMODE = 0x887600e1;
 export const SURFACE_DESC_BYTES = 124; // 32-bit DDSURFACEDESC2.
 const PIXEL_FORMAT_BYTES = 32;
 const ROOM_BYTES = 0x400;
+const FIRST_PIXEL_READ = 0x602833, SECOND_PIXEL_READ = 0x6028af;
+const TARGET_CAPS = 0x10002000; // DDSCAPS_LOCALVIDMEM and DDSCAPS_3DDEVICE: a texture that is drawn into
 const OBJECT_BYTES = 0x10;
 const SURFACE_VTABLE_OFFSET = 0x200;
 const CLIPPER_VTABLE_OFFSET = 0x300;
@@ -92,13 +94,16 @@ export class DirectDrawSurfaces {
     #heap;
     #textureHeap = 0;
     #onTexture;
+    #onVisibility;
+    #screenRow = 0;
 
-    constructor(machine, { scratchBase, findWindow, heap, present, onTexture }) {
+    constructor(machine, { scratchBase, findWindow, heap, present, onTexture, onVisibility }) {
         this.#view = machine.view;
         this.#base = scratchBase;
         this.#findWindow = findWindow;
         this.#heap = heap;
         this.#onTexture = onTexture;
+        this.#onVisibility = onVisibility;
         this.#present = new DirectDrawPresentHost(() => machine.view, present ?? (() => E_NOTIMPL));
         const { STACK_LOW, STACK_TOP } = machine.layout;
         if (!this.#valid(scratchBase, ROOM_BYTES) || scratchBase % 4
@@ -124,7 +129,7 @@ export class DirectDrawSurfaces {
                 if (surface?.caps & CAP_ZBUFFER) return S_OK;
                 return this.#present.isLost(esp);
             }],
-            [0x64, 'Lock', 5, this.#lock],
+            [0x64, 'Lock', 5, null, esp => this.#lock(...Array.from({ length: 5 }, (_, n) => this.#word(esp + 4 + n * 4)), esp)],
             [0x70, 'SetClipper', 2, this.#setClipper],
             [0x7c, 'SetPalette', 2, this.#setPalette],
             [0x80, 'Unlock', 2, this.#unlock],
@@ -196,7 +201,7 @@ export class DirectDrawSurfaces {
         const required = DESC_CAPS | DESC_WIDTH | DESC_HEIGHT | DESC_PIXEL_FORMAT;
         if (flags !== (required | (mipmaps ? DESC_MIP_COUNT : 0))
             || (caps & (CAP_MIPMAP | CAP_COMPLEX)) !== (mipmaps ? CAP_MIPMAP | CAP_COMPLEX : 0)
-            || (caps & ~(CAP_MIPMAP | CAP_COMPLEX | CAP_TEXTURE | 0x4800))
+            || (caps & ~(CAP_MIPMAP | CAP_COMPLEX | CAP_TEXTURE | 0x4800 | TARGET_CAPS))
             || this.#word(descriptor + 0x6c) || this.#word(descriptor + 0x70) || this.#word(descriptor + 0x74)) return E_INVALIDARG;
         let width = this.#word(descriptor + 12);
         let height = this.#word(descriptor + 8);
@@ -287,8 +292,27 @@ export class DirectDrawSurfaces {
         return S_OK;
     }
 
-    #lock(receiver, rect, descriptor, flags, event) {
+    /** Before it draws the halo of a lamp the game reads one pixel of the screen, inverts a small square
+        there behind everything nearer, and reads the pixel again (0x6024f0). The renderer answers whether
+        the square was visible; the picture itself is never read back. */
+    #lockScreen(surface, receiver, descriptor, esp) {
+        const second = SECOND_PIXEL_READ === this.#word(esp);
+        if (!this.#onVisibility || (!second && this.#word(esp) !== FIRST_PIXEL_READ)) return E_INVALIDARG;
+        this.#textureHeap ||= this.#heap.create(0, 0, 0);
+        this.#screenRow ||= this.#heap.alloc(this.#textureHeap, 8, 8192 * 4);
+        if (!this.#screenRow) return E_OUTOFMEMORY;
+        // The place of the lamp and the camera are parameters of the test: they name it.
+        const frame = esp + 24, visible = this.#onVisibility(`${this.#word(frame + 0xb0)}/${this.#word(frame + 0xb8)}`, second);
+        writeSurfaceDescription(this.#view, descriptor, surface);
+        this.#put(descriptor + 0x10, 0); // one row stands for all
+        this.#put(descriptor + 0x24, this.#screenRow);
+        new Uint8Array(this.#view.buffer, this.#screenRow, surface.width * 4).fill(second && visible ? 255 : 0);
+        return S_OK;
+    }
+
+    #lock(receiver, rect, descriptor, flags, event, esp) {
         const texture = this.#objects.get(receiver);
+        if (flags === 0x11 && !rect && !event && texture?.caps & CAP_3D_DEVICE) return this.#lockScreen(texture, receiver, descriptor, esp);
         if (!texture?.pixels || rect || event || (flags & ~1)) return E_INVALIDARG;
         if (texture.locked) return DDERR_SURFACEBUSY;
         const status = this.#getSurfaceDesc(receiver, descriptor);
@@ -301,6 +325,7 @@ export class DirectDrawSurfaces {
 
     #unlock(receiver, rect) {
         const texture = this.#objects.get(receiver);
+        if (texture?.caps & CAP_3D_DEVICE) return S_OK;
         if (!texture?.pixels || rect) return E_INVALIDARG;
         if (!texture.locked) return DDERR_NOTLOCKED;
         texture.locked = false;
@@ -358,6 +383,12 @@ export class DirectDrawSurfaces {
         if (surface?.adapter !== adapter || !(surface.caps & CAP_3D_DEVICE)) return false;
         this.#addRef(address);
         return true;
+    }
+
+    /** The size of a texture that is drawn into, null for the screen. */
+    targetTexture(address) {
+        const { caps, width, height } = this.#objects.get(address);
+        return caps & CAP_TEXTURE ? { handle: address, width, height } : null;
     }
 
     releaseRenderTarget(address) { this.#release(address); }

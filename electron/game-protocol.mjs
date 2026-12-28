@@ -87,5 +87,5 @@ export async function assertGameRuntime({root}){
     try{if(!(await stat(file)).isFile())missing.push(file);}catch{missing.push(file);}
   }
   if(missing.length)throw Error('Required game files are missing:\n'+missing.join('\n')+
-    '\nFor a checkout, run npm ci and npm run bundle.');
+    '\nFor a checkout, run npm ci and npm run build.');
 }

@@ -242,7 +242,13 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
     // The part of the height under the race that the touch buttons cover.
     let covered = 0;
     // The device's viewport on the original 640 x 480 screen, and the last one with the race in it.
-    let activeViewport, raceView = FULL_VIEW;
+    let viewport = [0, 0, 1, 1], activeViewport, raceView = FULL_VIEW;
+    // The texture that is drawn into instead of the screen: the rear-view mirror.
+    let offscreen = null;
+    // Lamps the game wants to know about, with the answer of an earlier picture. `lamp` is the one whose
+    // square comes next; the second square, which would take the first away again, is not needed.
+    const lamps = new Map();
+    let lamp = null, skipSquare = false;
     let fogStart, fogEnd, fogColor;
     let activeMaterial, activeAmbient, activeSources;
     let activeTexture = white, activeGeometry;
@@ -318,6 +324,11 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         if (value) cached.revision = -1;
         else {
             if (activeTexture === cached.texture) activeTexture = null;
+            if (cached.framebuffer) {
+                gl.deleteFramebuffer(cached.framebuffer);
+                gl.deleteRenderbuffer(cached.depth);
+                if (offscreen === cached) offscreen = null;
+            }
             gl.deleteTexture(cached.texture);
             textures.delete(handle);
         }
@@ -333,7 +344,7 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
             textures.set(handle, cached);
         }
         if (activeTexture !== cached.texture) gl.bindTexture(gl.TEXTURE_2D, activeTexture = cached.texture);
-        if (!stream && cached.revision >= 0) return cached;
+        if (cached.framebuffer || (!stream && cached.revision >= 0)) return cached;
         const source = getTexture(handle);
         if (!source) throw new Error('Invalid original texture ' + handle.toString(16));
         if (cached.revision === source.revision) return cached;
@@ -349,8 +360,42 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         stats.uploads++;
         return cached;
     }
-    function clear({ flags, rectangles, depth, color: value }) {
+    /** Draw into the texture the device points at, or into the picture itself. */
+    function aim({ offscreen: next }) {
+        if ((next?.handle ?? 0) === (offscreen?.handle ?? 0)) return;
+        activeViewport = undefined;
+        culling = undefined;
+        if (!next) {
+            offscreen = null;
+            if (drawingNative) gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            else if (!target.begin() && !gl.isContextLost()) throw new Error('Unable to return to the game render target');
+            return;
+        }
+        let entry = textures.get(next.handle);
+        if (!entry) textures.set(next.handle, entry = { revision: 0, texture: gl.createTexture() });
+        // As sharp as the picture around it, up to four times the original's own size.
+        const detail = Math.max(1, Math.min(4, Math.ceil(stats.height / 480)));
+        if (!entry.framebuffer || entry.detail !== detail) {
+            entry.framebuffer ??= gl.createFramebuffer();
+            entry.depth ??= gl.createRenderbuffer();
+            const width = next.width * detail, height = next.height * detail;
+            gl.bindTexture(gl.TEXTURE_2D, activeTexture = entry.texture);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.bindRenderbuffer(gl.RENDERBUFFER, entry.depth);
+            gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, width, height);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, entry.framebuffer);
+            gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, entry.texture, 0);
+            gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, entry.depth);
+            Object.assign(entry, { handle: next.handle, detail, sampler: -1 });
+        } else gl.bindFramebuffer(gl.FRAMEBUFFER, entry.framebuffer);
+        // It cannot be its own source.
+        if (activeTexture === entry.texture) gl.bindTexture(gl.TEXTURE_2D, activeTexture = white);
+        offscreen = entry;
+    }
+    function clear({ device, flags, rectangles, depth, color: value }) {
         beginScene();
+        aim(device);
         const width = drawingNative ? stats.screenWidth : stats.width;
         const height = drawingNative ? stats.screenHeight : stats.height;
         gl.depthMask(true);
@@ -359,13 +404,47 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         gl.clearDepth(depth);
         gl.enable(gl.SCISSOR_TEST);
         for (const { left, top, right, bottom } of rectangles) {
-            gl.scissor(Math.round(left * width / 640), Math.round((480 - bottom) * height / 480),
+            if (offscreen) {
+                // Its first row is the top one, as in a texture that was loaded.
+                const { detail } = offscreen;
+                gl.scissor(left * detail, top * detail, (right - left) * detail, (bottom - top) * detail);
+            } else gl.scissor(Math.round(left * width / 640), Math.round((480 - bottom) * height / 480),
                 Math.round((right - left) * width / 640), Math.round((bottom - top) * height / 480));
             gl.clear(((flags & 1) ? gl.COLOR_BUFFER_BIT : 0) | ((flags & 2) ? gl.DEPTH_BUFFER_BIT : 0));
         }
         gl.disable(gl.SCISSOR_TEST);
     }
+    /** The game asks around each lamp's test square: first to begin, then for the answer. */
+    function visibility(name, asked) {
+        let known = lamps.get(name);
+        if (!known) lamps.set(name, known = { query: gl.createQuery(), waiting: false, visible: false, seen: 0 });
+        known.seen = stats.frames;
+        if (known.waiting && gl.getQueryParameter(known.query, gl.QUERY_RESULT_AVAILABLE)) {
+            known.visible = Boolean(gl.getQueryParameter(known.query, gl.QUERY_RESULT));
+            known.waiting = false;
+        }
+        lamp = asked ? null : known;
+        skipSquare = asked;
+        return known.visible;
+    }
+    /** Is the middle of the square in front of what has been drawn? The answer comes with a later picture. */
+    function drawTest(primitive, indexCount, corners) {
+        if (lamp.waiting) return;
+        const [left, top, across, down] = viewport;
+        const x = (corners[0] + corners[2]) / 2 * framing[0] + framing[2], y = (corners[1] + corners[3]) / 2 * framing[1] + framing[3];
+        if (Math.abs(x) >= 1 || Math.abs(y) >= 1) { lamp.visible = false; return; }
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(Math.floor(left + (x + 1) / 2 * across), Math.floor(top + (y + 1) / 2 * down), 1, 1);
+        gl.colorMask(false, false, false, false);
+        gl.beginQuery(gl.ANY_SAMPLES_PASSED, lamp.query);
+        gl.drawElements(primitiveTypes[primitive], indexCount, gl.UNSIGNED_SHORT, 0);
+        gl.endQuery(gl.ANY_SAMPLES_PASSED);
+        gl.colorMask(true, true, true, true);
+        gl.disable(gl.SCISSOR_TEST);
+        lamp.waiting = true;
+    }
     function present(op) {
+        aim({ offscreen: null });
         if (op.method === 'Blt' && op.provenance === 0x605ee5) {
             beginScene();
             resolve();
@@ -389,6 +468,7 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         resolve();
         sceneOpen = false;
         stats.frames++;
+        if (!(stats.frames & 255)) for (const [name, { query, seen }] of lamps) if (stats.frames - seen > 600) { gl.deleteQuery(query); lamps.delete(name); }
         if (frameDraws) stats.scenes++;
         if (movie) stats.movieFrames++;
         if (world) stats.raceFrames++;
@@ -407,32 +487,43 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
     function drawIndexed({ device, primitive, vertices: data, stride, fvf, indices: order, indexCount, vertexBuffer, indexStamp }) {
         if ((fvf & 14) !== 2) throw new Error('Unexpected original vertex format ' + fvf.toString(16));
         const { renderStates: rs, stages: [stage], transforms } = device;
+        if (skipSquare && device.camera === 'screen') { skipSquare = false; return 0; }
         const { u } = scene;
         if (!frameDraws) {
             beginScene();
             gl.useProgram(scene.handle);
         }
+        aim(device);
         // The game renders a second camera after the world in both play and Pause.
         // Composite that camera at native size, independent of world render scale.
         // With two players the second race follows the first HUD, so everything stays in one target.
         const view640 = viewOf(device.viewport);
-        if (device.camera === 'world') raceView = view640;
-        if (world && raceView[3] === 480 && (device.camera === 'hud' || device.camera === 'menu')) resolve();
+        if (!offscreen && device.camera === 'world') raceView = view640;
+        if (!offscreen && world && raceView[3] === 480 && (device.camera === 'hud' || device.camera === 'menu')) resolve();
         if (activeViewport !== view640) {
             const [left, top, across, down] = activeViewport = view640;
+            if (offscreen) {
+                const { detail } = offscreen;
+                viewport = [left * detail, top * detail, across * detail, down * detail];
+            } else {
             const wide = (drawingNative ? stats.screenWidth : stats.width) / 640;
             const high = (drawingNative ? stats.screenHeight : stats.height) / 480;
             const from = Math.round(left * wide), under = Math.round((480 - top - down) * high);
-            gl.viewport(from, under, Math.round((left + across) * wide) - from, Math.round((480 - top) * high) - under);
+            viewport = [from, under, Math.round((left + across) * wide) - from, Math.round((480 - top) * high) - under];
+            }
+            gl.viewport(...viewport);
         }
         const model = transforms.get(1), view = transforms.get(2), projection = transforms.get(3);
         if (activeWorld !== model) gl.uniformMatrix4fv(u.world, false, matrix(activeWorld = model));
         if (activeView !== view) gl.uniformMatrix4fv(u.view, false, matrix(activeView = view));
         if (activeProjection !== projection) gl.uniformMatrix4fv(u.projection, false, matrix(activeProjection = projection));
-        if (device.camera === 'world') world = true;
-        else if (device.camera === 'hud') hud = true;
-        frame(device.camera, data, stride, model, view, projection);
-        if (device.camera === 'menu') menu = true;
+        if (offscreen) place(1, -1, 0, 0);
+        else {
+            if (device.camera === 'world') world = true;
+            else if (device.camera === 'hud') hud = true;
+            frame(device.camera, data, stride, model, view, projection);
+            if (device.camera === 'menu') menu = true;
+        }
         const uvMatrix = stage.get(24) ? transforms.get(16) : null;
         if (activeTexMatrix !== uvMatrix) gl.uniformMatrix4fv(u.texMatrix, false, matrix(activeTexMatrix = uvMatrix));
         const coordinateType = (stage.get(11) || 0) >>> 16;
@@ -488,7 +579,8 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
             if (cull === 1) gl.disable(gl.CULL_FACE);
             else {
                 if (!culling || culling === 1) gl.enable(gl.CULL_FACE);
-                gl.cullFace(cull === 2 ? gl.BACK : gl.FRONT);
+                // Upside down in a texture, a front is a back.
+                gl.cullFace((cull === 2) === !offscreen ? gl.BACK : gl.FRONT);
             }
             culling = cull;
         }
@@ -556,6 +648,10 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
             entry.indicesVersion = indexStamp;
             stats.indexUploads++;
         }
+        if (lamp && device.camera === 'screen') {
+            drawTest(primitive, indexCount, extent(data, stride, model, view, projection));
+            return 0;
+        }
         gl.drawElements(primitiveTypes[primitive], indexCount, gl.UNSIGNED_SHORT, 0);
         frameDraws++;
         stats.draws++;
@@ -617,6 +713,10 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
                 dy = (middle - half) * (1 - y) + (half < 1 ? 0 : 2 * covered);
             } else dy = middle * (1 - y);
         }
+        place(x, y, dx, dy);
+    }
+
+    function place(x, y, dx, dy) {
         if (framing[0] === x && framing[1] === y && framing[2] === dx && framing[3] === dy) return;
         gl.uniform4f(scene.u.framing, framing[0] = x, framing[1] = y, framing[2] = dx, framing[3] = dy);
     }
@@ -670,10 +770,11 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         }
         for (const storage of geometry.keys()) onBufferRelease(storage);
         for (const handle of textures.keys()) onTexture(handle, null);
+        for (const { query } of lamps.values()) gl.deleteQuery(query);
         gl.deleteTexture(white);
         gl.deleteProgram(scene.handle);
         gl.deleteProgram(video.handle);
         target.dispose();
     }
-    return { gl, stats, picture: target.picture, setCovered(part) { covered = part; }, onTexture, onBufferRelease, drawIndexed, present, clear, configure: target.configure, dispose };
+    return { gl, stats, picture: target.picture, setCovered(part) { covered = part; }, onTexture, visibility, onBufferRelease, drawIndexed, present, clear, configure: target.configure, dispose };
 }

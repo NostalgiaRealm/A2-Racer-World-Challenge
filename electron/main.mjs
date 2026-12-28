@@ -2,7 +2,7 @@ import {app,BrowserWindow,Menu,dialog,protocol,session} from 'electron';
 import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {assertGameRuntime,createGameProtocolHandler} from './game-protocol.mjs';
-import {APP_NAME,GAME_SCHEME,RENDERER_PREFERENCES,gamePaths,isGameNavigation,launchURL,userDataPath} from './runtime.mjs';
+import {APP_NAME,GAME_ORIGIN,GAME_SCHEME,RENDERER_PREFERENCES,gamePaths,isGameNavigation,launchURL,userDataPath} from './runtime.mjs';
 
 // These privileges must be registered synchronously, before app.ready.
 protocol.registerSchemesAsPrivileged([{scheme:GAME_SCHEME,privileges:{
@@ -45,7 +45,8 @@ function createWindow(paths){
   window.once('ready-to-show',()=>window.show());
   window.on('closed',()=>{if(mainWindow===window)mainWindow=null;});
   window.on('page-title-updated',event=>event.preventDefault());
-  window.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+  window.webContents.setWindowOpenHandler(({url})=>({action:url===GAME_ORIGIN+'/licenses.html'?'allow':'deny',
+    overrideBrowserWindowOptions:{autoHideMenuBar:true}}));
   for(const event of ['will-navigate','will-redirect'])window.webContents.on(event,(event,url)=>{
     if(!isGameNavigation(url))event.preventDefault();
   });
@@ -85,10 +86,10 @@ app.whenReady().then(async()=>{
   await assertGameRuntime(paths);
   protocol.handle(GAME_SCHEME,await createGameProtocolHandler(paths));
   session.defaultSession.setPermissionRequestHandler((contents,permission,callback)=>{
-    callback(permission==='fullscreen'&&isGameNavigation(contents?.getURL()));
+    callback(['fullscreen','keyboardLock'].includes(permission)&&isGameNavigation(contents?.getURL()));
   });
   session.defaultSession.setPermissionCheckHandler((contents,permission)=>
-    permission==='fullscreen'&&isGameNavigation(contents?.getURL()));
+    ['fullscreen','keyboardLock'].includes(permission)&&isGameNavigation(contents?.getURL()));
   const mac=process.platform==='darwin';
   // Only macOS keeps a menu bar: elsewhere it would take the Alt key, which the game uses.
   Menu.setApplicationMenu(mac?Menu.buildFromTemplate([

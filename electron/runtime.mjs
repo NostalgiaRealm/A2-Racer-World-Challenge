@@ -5,7 +5,7 @@ export const GAME_SCHEME='worldchallenge';
 export const GAME_ORIGIN='worldchallenge://game';
 
 export function gamePaths({packaged,appPath,resourcesPath}){
-  return {root:packaged?path.join(resourcesPath,'game'):path.join(appPath,'build/site'),
+  return {root:packaged?path.join(resourcesPath,'game'):path.join(appPath,'dist'),
     icon:path.join(appPath,'desktop/icons/icon.png')};
 }
 
