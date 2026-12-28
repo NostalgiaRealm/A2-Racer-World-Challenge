@@ -408,6 +408,14 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
                 // Its first row is the top one, as in a texture that was loaded.
                 const { detail } = offscreen;
                 gl.scissor(left * detail, top * detail, (right - left) * detail, (bottom - top) * detail);
+            } else if (right - left < 640 && bottom - top < 240) {
+                // The rear-view mirror: only where frame() puts it, against the top of its place,
+                // and on an upright screen under the buttons there.
+                const ratio = stats.screenWidth / stats.screenHeight / (4 / 3);
+                const across = (right - left) * Math.min(1, 1 / ratio) / 2, middle = (left + right) / 2;
+                const from = Math.round((middle - across) * width / 640), upper = 480 - top - (ratio < 1 ? 0.7 * ratio * (bottom - top) : 0);
+                const under = Math.round((upper - (bottom - top) * Math.min(1, ratio)) * height / 480);
+                gl.scissor(from, under, Math.round((middle + across) * width / 640) - from, Math.round(upper * height / 480) - under);
             } else gl.scissor(Math.round(left * width / 640), Math.round((480 - bottom) * height / 480),
                 Math.round((right - left) * width / 640), Math.round((bottom - top) * height / 480));
             gl.clear(((flags & 1) ? gl.COLOR_BUFFER_BIT : 0) | ((flags & 2) ? gl.DEPTH_BUFFER_BIT : 0));
@@ -712,7 +720,7 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
                 dx = 1 - x;
                 dy = (middle - half) * (1 - y) + (half < 1 ? 0 : 2 * covered);
             } else dy = middle * (1 - y);
-        }
+        } else if (activeViewport[2] < 640) dy = 1 - y * (ratio < 1 ? 2.4 : 1); // the rear-view mirror, see clear()
         place(x, y, dx, dy);
     }
 
