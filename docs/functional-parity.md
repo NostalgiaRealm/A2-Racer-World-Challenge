@@ -42,7 +42,7 @@ Tested in the reduced scope of this project. Full parity with the original is no
 | Browsers (`check-play.mjs`) | Chromium, Firefox and WebKit: an option kept after reopening, a race, no flicker in the pictures compared, no errors |
 | Controller (`check-pad.mjs`) | Same three browsers, a simulated controller from the choice screen into a race |
 | Android (`check-android.mjs`) | Chrome 124 on an emulator with Android 15: real touches through menus, race, pause and cogwheel, upright and sideways; the save kept after closing Chrome |
-| Downloads (`check-downloads.mjs`) | 12 requests to the menu, 18 to the first race. Files cut short, dropped connections, 429 and 503 are all asked for again, in three browsers |
+| Downloads (`check-downloads.mjs`) | 11 requests to the menu, 14 to the first race. Files cut short, dropped connections, 429 and 503 are all asked for again, in three browsers |
 | Developer section (`check-developer.mjs`) | Cheat, restored save, shop demo |
 | Desktop packages | See the release notes |
 

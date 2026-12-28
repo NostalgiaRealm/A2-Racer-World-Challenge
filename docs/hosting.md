@@ -14,7 +14,7 @@ The browser build is a static site. The game runs in the player's browser, and s
 | `text/javascript` for `.js`, `application/wasm` for `.wasm`, plain bytes (`application/octet-stream`) for `.bin` | Code and game data |
 | No `Content-Encoding` on `.bin` files | They are packed already and the page unpacks them itself |
 | `Cache-Control: no-cache` for `index.html`; the rest under `v/` may be kept forever | An address under `v/` never changes its contents |
-| A request limit of 30 or more for each visitor in 10 seconds | A cold start makes 12 requests up to the menu, and a first race about 6 more. When a server answers 429 or 503 the page waits as long as it asks and goes on |
+| A request limit of 30 or more for each visitor in 10 seconds | A cold start makes 11 requests up to the menu, and a first race about 3 more. When a server answers 429 or 503 the page waits as long as it asks and goes on |
 
 `tools/server/a2racerworldchallenge.conf` is the complete Nginx example this site uses. Without `security-headers.conf` remove those lines. Apache and static hosts work with their defaults when they know the types above.
 
