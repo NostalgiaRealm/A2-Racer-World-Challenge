@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compile the original World Challenge program (WR.exe) to one WebAssembly module.
 
-The five files in compiler/ are A2 Racer 4's compiler, unchanged. This driver is
+The five files in compiler/ are A2 Racer 4's compiler (wasmgen.py: one opcode added). This driver is
 derived from Beach King Stunt Racer's link_davilex.py and a2_bulk.py: the games
 share NetImmerse 4.2.2, Qhull, the MSVC 6 runtime and Davilex' support library.
 """
@@ -43,6 +43,12 @@ PATCHES = [
 # or was thrown off its start in Beach King). Prefix the mesh's serial number.
 MESH_KEY, MESH_KEY_PUSHED, MESH_KEY_CLEAN = 0x4ABD20, 0x4ABD61, 0x4ABD6C
 MESH_FORMAT = 0xF0000
+
+# A camera's six culling planes come from its frustum. The page can be wider or taller
+# than 4:3, so the planes are made with a frustum widened by CULL_SCALE (x, y), which
+# the page sets. The frustum itself is put back before anything else reads it.
+CULL_WIDEN, CULL_RESTORE, CULL_SAVED, CULL_SCALE = 0x56C8B7, 0x56CC8C, 0xF0010, 0xF0020
+FRUSTUM = 0x158  # left, right, top, bottom
 
 # Qhull leaves flat input through longjmp. See web/recompiled/guest-continuations.mjs.
 QHULL_GUARD, QHULL_RESUME, QHULL_BUFFER = 0x5DBC50, 0x5DBCE6, 0x6595C4
@@ -271,6 +277,7 @@ def link(executable, inventory, trace=()):
     guard = module.add_import('env', 'qhullGuard', [W.I32] * 4, [W.I32] * 2)
     jump = module.add_import('env', 'qhullLongjmp', [W.I32] * 4, [])
     module.data.append((MESH_FORMAT, b'%p%p\0'))
+    module.data.append((CULL_SCALE, struct.pack('<2f', 1, 1)))
     add_globals(module)
     ecx_return = module.add_global(W.I32, 0)
     for name, signature, locals_decl, body in build_runtime_helpers(context, len(module.imports)):
@@ -291,6 +298,14 @@ def link(executable, inventory, trace=()):
                 return
             if i.addr == MESH_KEY_CLEAN:
                 c.get(R.L_ESP); c.i32(4); c.op(W.I32_ADD); c.set(R.L_ESP)
+            if i.addr == CULL_WIDEN:
+                for side in range(4):
+                    c.i32(CULL_SAVED + 4 * side); c.get(R.L_EBX); c.mem(W.I32_LOAD, FRUSTUM + 4 * side); c.mem(W.I32_STORE)
+                    c.get(R.L_EBX); c.get(R.L_EBX); c.mem(W.F32_LOAD, FRUSTUM + 4 * side)
+                    c.i32(CULL_SCALE + 4 * (side >> 1)); c.mem(W.F32_LOAD); c.op(W.F32_MUL); c.mem(W.F32_STORE, FRUSTUM + 4 * side)
+            if i.addr == CULL_RESTORE:
+                for side in range(4):
+                    c.get(R.L_EBX); c.i32(CULL_SAVED + 4 * side); c.mem(W.I32_LOAD); c.mem(W.I32_STORE, FRUSTUM + 4 * side)
             if i.mn != 'cpuid':
                 return super().insn(i, live, block, index)
             # A scalar x87 processor: NetImmerse then keeps to its plain routines.
@@ -380,7 +395,7 @@ def link(executable, inventory, trace=()):
         require(module.add_func(context.type0, R.LOCALS_DECL, body, function.name) == indices[address], 'Index changed')
         table.append(context.func_idx[address])
     require(len(table) <= 0x10000, 'Procedure table exceeds the 16 bit map')
-    for address in (START, PUMP, QHULL_GUARD, QHULL_RESUME, LONGJMP, MESH_KEY, COLLISION_RESPONSE):
+    for address in (START, PUMP, QHULL_GUARD, QHULL_RESUME, LONGJMP, MESH_KEY, CULL_WIDEN & ~0xF, COLLISION_RESPONSE):
         require(address in indices and address not in unsupported,
                 f'{address:#x} must compile: {unsupported.get(address)}')
     module.table_size = len(table)
@@ -401,7 +416,7 @@ def link(executable, inventory, trace=()):
     metadata = {
         'schema': 1, 'program': 'WR.exe', 'imageSha256': image.sha256, 'imageBase': image.base, 'imageEnd': image.end,
         'wasmSha256': sha(wasm), 'layout': {name: getattr(R, name) for name in layout}, 'imports': rows,
-        'qhullContinuation': {'buffer': QHULL_BUFFER, 'resume': QHULL_RESUME},
+        'cullScale': CULL_SCALE, 'qhullContinuation': {'buffer': QHULL_BUFFER, 'resume': QHULL_RESUME},
     }
     details = {
         'patches': [{'address': hex(a), 'original': o, 'replacement': n, 'reason': why} for a, o, n, why in PATCHES],

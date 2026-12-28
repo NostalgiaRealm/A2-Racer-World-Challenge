@@ -29,6 +29,7 @@ export class DirectInputKeyboardHost {
     #memory;
     #devices = new Map();
     #keys = new Uint8Array(keyboardBytes);
+    #characters = new Map();
 
     constructor(memory) {
         this.#memory = memory;
@@ -42,12 +43,16 @@ export class DirectInputKeyboardHost {
         return address;
     }
 
-    setKey(code, pressed) {
+    /** @param character What the key types in the player's own keyboard layout. */
+    setKey(code, pressed, character) {
         const scan = scanCodes.get(code);
         if (scan === undefined) return false;
+        if (pressed && character) this.#characters.set(scan, character);
         this.#keys[scan] = pressed ? 0x80 : 0;
         return true;
     }
+
+    typed(scan) { return this.#characters.get(scan) ?? ''; }
 
     releaseKeys() {
         this.#keys.fill(0);

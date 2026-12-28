@@ -49,5 +49,6 @@ try {
         if (turn % 100 === 0) console.log(turn, JSON.stringify(stats));
     }
 } catch (error) { console.log(turn, error); }
+console.log(game.machine.unboundImports.join(' '));
 console.log(turn, JSON.stringify(stats));
 process.exit();

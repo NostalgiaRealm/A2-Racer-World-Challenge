@@ -63,7 +63,7 @@ export async function createGame(link, program, vfs, {
         audioContext: getAudioContext, destination, findWindow: hwnd => windows.window(hwnd), onSoundRead, openSong,
     });
     const windows = new Win32Windows(machine, {
-        scratchBase: 0x32000, scratchBytes: 96, lastError, onCursorVisibility, onMessage,
+        scratchBase: 0x32000, scratchBytes: 96, lastError, onCursorVisibility, onMessage, typed: scan => input.typed(scan),
     }).bind(link.imports);
     const messages = new Win32Messages(machine, windows, { lastError }).bind(link.imports);
     const pump = new FramePump(machine, messages);

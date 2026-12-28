@@ -23,6 +23,7 @@ const ERROR_CANNOT_FIND_WND_CLASS = 1407;
 const ERROR_CLASS_ALREADY_EXISTS = 1410;
 const ERROR_RESOURCE_NAME_NOT_FOUND = 1814;
 
+const US_ENGLISH = 0x04090409;
 const WHITE_BRUSH = 0x20001;
 const APPLICATION_ICON = 0x20002;
 const ARROW_CURSOR = 0x20003;
@@ -60,9 +61,11 @@ export class Win32Windows {
     #active = 0;
     #cursorCount = 0;
     #onCursorVisibility;
+    #typed;
 
     constructor(machine, {
-        scratchBase, scratchBytes, nonClientInsets = originalFrame, onMessage, onCursorVisibility, lastError = { value: 0 },
+        scratchBase, scratchBytes, nonClientInsets = originalFrame, onMessage, onCursorVisibility, typed = () => '',
+        lastError = { value: 0 },
     } = {}) {
         const end = scratchBase + scratchBytes;
         if (!Number.isSafeInteger(scratchBase) || scratchBase <= 0 || scratchBase % 4
@@ -77,6 +80,7 @@ export class Win32Windows {
         this.#frame = nonClientInsets;
         this.#onMessage = onMessage;
         this.#onCursorVisibility = onCursorVisibility;
+        this.#typed = typed;
         this.#lastError = lastError;
     }
 
@@ -93,6 +97,11 @@ export class Win32Windows {
             [USER32 + 'EndPaint', [2, this.#endPaint]],
             [USER32 + 'GetClientRect', [2, this.#getClientRect]],
             [USER32 + 'GetWindowRect', [2, this.#getWindowRect]],
+            [USER32 + 'GetKeyboardLayout', [1, () => US_ENGLISH]],
+            [USER32 + 'SetKeyboardState', [1, () => 1]],
+            [USER32 + 'GetKeyboardState', [1, this.#keyboardState]],
+            [USER32 + 'MapVirtualKeyExA', [3, scan => scan]],
+            [USER32 + 'ToAsciiEx', [6, this.#toAscii]],
             [USER32 + 'IsWindow', [1, hwnd => Number(this.#windows.has(hwnd))]],
             [USER32 + 'LoadCursorA', [2, (instance, name) => this.#stockResource(instance, name, ARROW_CURSOR)]],
             [USER32 + 'LoadIconA', [2, (instance, name) => this.#stockResource(instance, name, APPLICATION_ICON)]],
@@ -213,6 +222,20 @@ export class Win32Windows {
         if (!this.#validFrame(frame) || !this.#valid(rect, 16)) return this.#fail(ERROR_INVALID_PARAMETER);
         const [left, top, right, bottom] = this.#words(rect, 4);
         this.#writeWords(rect, [left - frame.left, top - frame.top, right + frame.right, bottom + frame.bottom]);
+        return 1;
+    }
+
+    #keyboardState(address) {
+        if (!this.#valid(address, 256)) return this.#fail(ERROR_INVALID_PARAMETER);
+        new Uint8Array(this.#machine.view.buffer, address, 256).fill(0);
+        return 1;
+    }
+
+    /** The browser already knows which character a key gives in the player's own layout. */
+    #toAscii(key, scan, state, address) {
+        const code = this.#typed(scan).codePointAt(0) ?? 0;
+        if (code < 32 || (code > 126 && code < 160) || code > 255 || !this.#valid(address, 2)) return 0;
+        this.#machine.view.setUint16(address, code, true);
         return 1;
     }
 

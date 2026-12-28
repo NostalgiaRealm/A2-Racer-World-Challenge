@@ -72,10 +72,18 @@ export async function play({ canvas, edition, downloads, onProgress, onExit, onE
     await Promise.all([resuming, game.movies.prepare(LOGO_MOVIE)]);
     if (!game.start()) throw new Error('The original program did not start');
 
+    // The original leaves out what its own 4:3 view does not show. Tell it what this screen shows.
+    function widenCulling() {
+        const ratio = renderer.stats.screenWidth / renderer.stats.screenHeight / (4 / 3);
+        game.machine.view.setFloat32(link.cullScale, Math.max(1, ratio), true);
+        game.machine.view.setFloat32(link.cullScale + 4, Math.max(1, 1 / ratio), true);
+    }
+
     async function advance() {
         if (stopped) return;
         try {
             report.turns++;
+            widenCulling();
             input?.poll?.();
             if (!game.pump.advance()) {
                 await profile.flush();

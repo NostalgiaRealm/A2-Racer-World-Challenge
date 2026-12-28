@@ -12,24 +12,26 @@ const MATERIAL_BYTES = 68;
 const TEXCOORD_COMPONENTS = [2, 3, 4, 1];
 const snapshotViews = new WeakMap();
 
-// Original Davilex return addresses after calling the NetImmerse camera.
+// Return addresses in WR.exe after the call that selects a NetImmerse camera.
 const cameras = new Map([
-    [0x612f5f, 'world'], [0x560184, 'world'], [0x4e8655, 'sky'], [0x4e85c3, 'sky'],
-    [0x558c94, 'hud'], [0x54e49b, 'screen'], [0x4b5789, 'menu'],
-    [0x4c4456, 'auxiliary'], [0x617f4c, 'auxiliary'],
+    [0x45b4b8, 'world'], [0x4bc1aa, 'world'], [0x4bc1cc, 'world'], [0x4a42f9, 'sky'], [0x4a4263, 'sky'], [0x471c99, 'menu'], [0x5529ac, 'hud'], [0x600af1, 'auxiliary'],
+    [0x40cf3f, 'auxiliary'],
 ]);
 
 function identifyProjection(device, memory, esp) {
     const site = memory.getUint32(esp, true);
-    if (site === 0x5d15fa) {
+    if (site === 0x5ba0b8) {
         device.savedCameras.push(device.camera);
         device.camera = 'screen';
-    } else if (site === 0x5d166e) {
+    } else if (site === 0x5ba12c) {
         device.camera = device.savedCameras.pop() ?? 'unknown';
     } else {
-        const caller = site === 0x5d0559 && esp + 280 <= memory.byteLength
-            ? memory.getUint32(esp + 276, true) : 0;
-        device.camera = cameras.get(caller) ?? 'unknown';
+        // The original's own frames lie between: the caller is 272 or 276 bytes up.
+        let camera;
+        if (site === 0x5b8ebd && esp + 280 <= memory.byteLength) {
+            camera = cameras.get(memory.getUint32(esp + 276, true)) ?? cameras.get(memory.getUint32(esp + 272, true));
+        }
+        device.camera = camera ?? 'unknown';
     }
 }
 

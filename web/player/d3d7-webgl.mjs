@@ -200,10 +200,19 @@ function convert(texture) {
     return new Uint8Array(rgba.buffer);
 }
 
+const FULL_VIEW = new Uint32Array([0, 0, 640, 480]);
+const viewports = new WeakMap();
+function viewOf(bytes) {
+    if (!bytes) return FULL_VIEW;
+    let view = viewports.get(bytes);
+    if (!view) viewports.set(bytes, view = new Uint32Array(bytes.buffer, bytes.byteOffset, 4));
+    return view;
+}
+
 /** Draw the original device's indexed triangle lists, movie samples and back-buffer flips. */
 export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: true, preserveDrawingBuffer: true });
-    if (!gl) throw new Error('Beach King requires WebGL 2');
+    if (!gl) throw new Error('This game needs WebGL 2');
     const scene = program(gl, VERTEX, FRAGMENT);
     const video = program(gl, VIDEO_VERTEX, VIDEO_FRAGMENT);
     const target = createSceneTarget(gl);
@@ -216,19 +225,24 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         gl.ONE_MINUS_SRC_ALPHA, gl.DST_ALPHA, gl.ONE_MINUS_DST_ALPHA, gl.DST_COLOR, gl.ONE_MINUS_DST_COLOR, gl.SRC_ALPHA_SATURATE];
     const wrap = [null, gl.REPEAT, gl.MIRRORED_REPEAT, gl.CLAMP_TO_EDGE];
     const stats = { frames: 0, scenes: 0, draws: 0, movieFrames: 0, uploads: 0, width: 0, height: 0, samples: 0,
-        arenaFrames: 0, arena: false, lastDraws: 0, hud: false, menu: false, paused: false, car: null,
+        raceFrames: 0, race: false, lastDraws: 0, hud: false, menu: false, paused: false,
         vertexUploads: 0, indexUploads: 0, buffers: 0 };
     const white = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, white);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([255,255,255,255]));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    let frameDraws = 0, movie = false, world = false, menu = false, hud = false, loading = false;
+    let frameDraws = 0, movie = false, world = false, menu = false, hud = false;
     // D3D7 copies each transform on SetTransform. Reference identity is valid
     // until the device receives a replacement, including a camera restore.
     let activeView, activeProjection, activeWorld, activeTexMatrix;
     let colorOp = -1, alphaOp = -1, alphaTest = -1, alphaRef = -1;
-    let factor, lighting = -1, coords = -1, fog = false, aspect;
+    let factor, lighting = -1, coords = -1, fog = false;
+    const framing = [0, 0, 0, 0];
+    // The part of the height under the race that the touch buttons cover.
+    let covered = 0;
+    // The device's viewport on the original 640 x 480 screen, and the last one with the race in it.
+    let activeViewport, raceView = FULL_VIEW;
     let fogStart, fogEnd, fogColor;
     let activeMaterial, activeAmbient, activeSources;
     let activeTexture = white, activeGeometry;
@@ -284,6 +298,7 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
             if (gl.isContextLost()) return;
             throw new Error('Unable to allocate game render target');
         }
+        activeViewport = undefined;
         Object.assign(stats, target.stats);
         drawingNative = stats.width === stats.screenWidth && stats.height === stats.screenHeight && !stats.samples;
         sceneOpen = true;
@@ -294,6 +309,7 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
             if (gl.isContextLost()) return;
             throw new Error('Unable to present game render target');
         }
+        activeViewport = undefined;
         drawingNative = true;
     }
     function onTexture(handle, value) {
@@ -358,6 +374,7 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
             gl.disable(gl.CULL_FACE);
             culling = blending = depthFunction = undefined;
             gl.viewport(0, 0, stats.screenWidth, stats.screenHeight);
+            activeViewport = undefined;
             gl.useProgram(video.handle);
             const ratio = stats.screenWidth / stats.screenHeight / (4 / 3);
             gl.uniform2f(video.u.aspectScale, Math.min(1, 1 / ratio), Math.min(1, ratio));
@@ -374,18 +391,17 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         stats.frames++;
         if (frameDraws) stats.scenes++;
         if (movie) stats.movieFrames++;
-        if (world) stats.arenaFrames++;
-        stats.arena = world;
+        if (world) stats.raceFrames++;
+        stats.race = world;
         stats.hud = hud;
         stats.menu = menu;
-        stats.loading = loading;
         stats.paused = menu && world && !hud;
         stats.lastDraws = frameDraws;
         onPresent?.(stats, frameDraws);
         frameDraws = 0;
         movie = false;
         world = false;
-        menu = hud = loading = false;
+        menu = hud = false;
         return 0;
     }
     function drawIndexed({ device, primitive, vertices: data, stride, fvf, indices: order, indexCount, vertexBuffer, indexStamp }) {
@@ -398,38 +414,25 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         }
         // The game renders a second camera after the world in both play and Pause.
         // Composite that camera at native size, independent of world render scale.
-        if (world && (device.camera === 'hud' || device.camera === 'menu')) resolve();
+        // With two players the second race follows the first HUD, so everything stays in one target.
+        const view640 = viewOf(device.viewport);
+        if (device.camera === 'world') raceView = view640;
+        if (world && raceView[3] === 480 && (device.camera === 'hud' || device.camera === 'menu')) resolve();
+        if (activeViewport !== view640) {
+            const [left, top, across, down] = activeViewport = view640;
+            const wide = (drawingNative ? stats.screenWidth : stats.width) / 640;
+            const high = (drawingNative ? stats.screenHeight : stats.height) / 480;
+            const from = Math.round(left * wide), under = Math.round((480 - top - down) * high);
+            gl.viewport(from, under, Math.round((left + across) * wide) - from, Math.round((480 - top) * high) - under);
+        }
         const model = transforms.get(1), view = transforms.get(2), projection = transforms.get(3);
         if (activeWorld !== model) gl.uniformMatrix4fv(u.world, false, matrix(activeWorld = model));
         if (activeView !== view) gl.uniformMatrix4fv(u.view, false, matrix(activeView = view));
         if (activeProjection !== projection) gl.uniformMatrix4fv(u.projection, false, matrix(activeProjection = projection));
-        if (device.camera === 'world') {
-            world = true;
-            if (indexCount === 1698 && data.byteLength === 676 * 36) {
-                stats.carMatrix = [...matrix(model)];
-                stats.car = stats.carMatrix.slice(12, 15);
-                stats.carFrame = stats.frames + 1;
-            }
-        } else if (device.camera === 'menu') menu = true;
+        if (device.camera === 'world') world = true;
         else if (device.camera === 'hud') hud = true;
-        const ratio = stats.screenWidth / stats.screenHeight / (4 / 3);
-        // The beach backdrop has a finite sky and ground. Its original camera
-        // is separate from the logo, character and menu text. The load picture
-        // is an opaque pair of textured quads behind a separate progress bar.
-        const backdrop = device.camera === 'menu' && !world && fvf === 322;
-        const artwork = backdrop && !frameDraws && indexCount === 12 && data.byteLength === 8 * 24 && !rs.get(27);
-        if (artwork) loading = true;
-        const sky = backdrop && Math.abs(matrix(view)[14] - 34.255905) < 0.0002;
-        const frameAspect = artwork ? -ratio : sky ? 1 : ratio;
-        if (aspect !== frameAspect) {
-            aspect = frameAspect;
-            if (artwork) {
-                // Cover the viewport without distorting the source picture. Keep the
-                // character's head in view at the top and left of the original sheet.
-                const x = Math.max(1, 1 / ratio), y = Math.max(1, ratio);
-                gl.uniform4f(u.framing, x, y, (x - 1) * 0.62, 1 - y);
-            } else gl.uniform4f(u.framing, Math.min(1, 1 / aspect), Math.min(1, aspect), 0, 0);
-        }
+        frame(device.camera, data, stride, model, view, projection);
+        if (device.camera === 'menu') menu = true;
         const uvMatrix = stage.get(24) ? transforms.get(16) : null;
         if (activeTexMatrix !== uvMatrix) gl.uniformMatrix4fv(u.texMatrix, false, matrix(activeTexMatrix = uvMatrix));
         const coordinateType = (stage.get(11) || 0) >>> 16;
@@ -558,6 +561,66 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         stats.draws++;
         return 0;
     }
+    /** Edges of a drawing on the original 4:3 screen: left, bottom, right, top from -1 to 1. */
+    function extent(data, stride, ...transforms) {
+        const [world, view, projection] = transforms.map(matrix);
+        const points = new DataView(data.buffer, data.byteOffset, data.byteLength);
+        let left = Infinity, bottom = Infinity, right = -Infinity, top = -Infinity;
+        for (let at = 0; at < data.byteLength; at += stride) {
+            let x = points.getFloat32(at, true), y = points.getFloat32(at + 4, true), z = points.getFloat32(at + 8, true), w = 1;
+            for (const m of [world, view, projection]) {
+                [x, y, z, w] = [x * m[0] + y * m[4] + z * m[8] + w * m[12], x * m[1] + y * m[5] + z * m[9] + w * m[13],
+                    x * m[2] + y * m[6] + z * m[10] + w * m[14], x * m[3] + y * m[7] + z * m[11] + w * m[15]];
+            }
+            left = Math.min(left, x / w); right = Math.max(right, x / w);
+            bottom = Math.min(bottom, y / w); top = Math.max(top, y / w);
+        }
+        return [left, bottom, right, top];
+    }
+
+    /** On an upright screen the menu's white bars continue to the top and bottom. */
+    function whiteBands(part) {
+        const width = drawingNative ? stats.screenWidth : stats.width;
+        const height = drawingNative ? stats.screenHeight : stats.height;
+        const band = Math.round(height * (1 - part) / 2);
+        gl.enable(gl.SCISSOR_TEST);
+        gl.clearColor(1, 1, 1, 1);
+        for (const from of [0, height - band]) {
+            gl.scissor(0, from, width, band);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+        }
+        gl.disable(gl.SCISSOR_TEST);
+    }
+
+    /** Place the original 4:3 picture on a screen of another shape: scale x, y and move x, y. */
+    function frame(camera, data, stride, ...transforms) {
+        const ratio = stats.screenWidth / stats.screenHeight / (4 / 3);
+        let x = Math.min(1, 1 / ratio), y = Math.min(1, ratio), dx = 0, dy = 0;
+        if (camera === 'menu') {
+            // Backgrounds and bars reach the edges of the screen; everything else keeps its shape.
+            if (data.byteLength <= 60 * stride) {
+                const [left, , right] = extent(data, stride, ...transforms);
+                if (left < -0.98 && right > 0.98) x = 1;
+            }
+            if (y < 1 && !world && !menu) whiteBands(1.05 * y);
+        } else if (camera === 'hud') {
+            // Position and lap go to the top left corner, speed and damage to the bottom right
+            // of this player's part of the screen: the whole screen, or half of it for two players.
+            const [left, bottom, right, top] = extent(data, stride, ...transforms);
+            const [, viewTop, , viewHeight] = raceView;
+            const half = viewHeight / 480, middle = 1 - (viewTop + viewHeight / 2) / 240;
+            if (right < -0.25 && (bottom - middle) / half > (half < 1 ? 0 : 0.3)) {
+                dx = x - 1;
+                dy = (middle + half) * (1 - y);
+            } else if (left > 0.25 && (top - middle) / half < (half < 1 ? 0.4 : -0.35)) {
+                dx = 1 - x;
+                dy = (middle - half) * (1 - y) + (half < 1 ? 0 : 2 * covered);
+            } else dy = middle * (1 - y);
+        }
+        if (framing[0] === x && framing[1] === y && framing[2] === dx && framing[3] === dy) return;
+        gl.uniform4f(scene.u.framing, framing[0] = x, framing[1] = y, framing[2] = dx, framing[3] = dy);
+    }
+
     function setArrays(fvf, stride) {
         gl.enableVertexAttribArray(0);
         gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0);
@@ -612,5 +675,5 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         gl.deleteProgram(video.handle);
         target.dispose();
     }
-    return { gl, stats, onTexture, onBufferRelease, drawIndexed, present, clear, configure: target.configure, dispose };
+    return { gl, stats, setCovered(part) { covered = part; }, onTexture, onBufferRelease, drawIndexed, present, clear, configure: target.configure, dispose };
 }

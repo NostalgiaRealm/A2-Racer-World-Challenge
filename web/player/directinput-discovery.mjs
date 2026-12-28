@@ -81,7 +81,8 @@ export class DirectInputDiscovery {
         return this;
     }
 
-    setKey(code, pressed) { return this.#keyboard.setKey(code, pressed); }
+    setKey(code, pressed, character) { return this.#keyboard.setKey(code, pressed, character); }
+    typed(scan) { return this.#keyboard.typed(scan); }
     releaseKeys() { this.#keyboard.releaseKeys(); }
     moveMouse(dx, dy, dz = 0, buttons) {
         for (const device of this.#devices.values()) {

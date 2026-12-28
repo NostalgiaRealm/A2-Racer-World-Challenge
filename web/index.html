@@ -15,7 +15,7 @@ const report = window.report = { errors: [], progress: null };
 document.querySelector('button').onclick = async event => {
     event.target.remove();
     const canvas = document.querySelector('canvas');
-    const keys = e => { if (report.game?.input.setKey(e.code, e.type === 'keydown')) e.preventDefault(); };
+    const keys = e => { if (report.game?.input.setKey(e.code, e.type === 'keydown', e.key.length === 1 ? e.key : '')) e.preventDefault(); };
     addEventListener('keydown', keys); addEventListener('keyup', keys);
     play({ canvas, report, edition: { id: 'dev', release: q.get('release') ?? '2004', speech: 'english' }, downloads: new Downloads(document.baseURI),
         onProgress: value => report.progress = value, onExit: () => report.exit = true, onError: e => { console.error(e); report.errors.push(String(e.stack ?? e)); } }).catch(e => { console.error(e); report.errors.push(String(e.stack ?? e)); });
