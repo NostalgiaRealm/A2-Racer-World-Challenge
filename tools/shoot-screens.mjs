@@ -20,26 +20,29 @@ const code = keys => [...keys].map(key => 'F' + key);
 const into = (row, right = 0) => [...Array(row).fill('Down'), ...Array(right).fill('Right')];
 const E = 'Enter', PAUSE = [15000, 'Escape', 1000], CHAMPIONSHIP = [E, E, E, E];
 /** Finishes the race that is being shown with the game's own cheat, from the pause menu. */
-const finish = keys => [...PAUSE, ...code(keys), 500, 'Escape', 4000];
+const finish = keys => [...PAUSE, ...code(keys), 500, E, 2500];
 export const ROUTES = {
     title: ['=title', E, '=menu', 'Right', '=menu-time-trial', 'Right', '=menu-quick-race', 'Down', '=menu-duel', 'Down', '=menu-options', 'Down', E, '=exit-question'],
     options1: [E, ...into(2), E, '=controls-1', 'Right', '=controls-1-second', 'Escape', 'Right', E, '=controls-2', 'Escape', 'Right', E, '=progress'],
     options2: [E, ...into(2, 3), E, '=sound', 'Left', '=sound-changed', 'Escape', 'Right', E, '=display', 'Escape', 'Right', E, '=lap-records'],
     credits: [E, ...into(2, 6), E, 2500, '=credits'],
-    trial: [E, 'Right', E, '=trial-track', 'Right', '=trial-track-next', 'Left', 'Down', 'Right', '=trial-daytime', 'Up', E, '=trial-car', E, '=trial-setup', E, 1200, '=trial-loading', 14000, '=trial-race'],
+    trial: [E, 'Right', E, '=trial-track', 'Right', '=trial-track-next', 'Left', 'Down', 'Right', '=trial-daytime', 'Up', E, '=trial-car', E, '=trial-setup', 'Enter!', { original: 1500, port: 100 }, '!trial-loading', 15000, '=trial-race'],
     quick: [E, 'Right', 'Right', E, '=quick-track', E, '=quick-car', E, '=quick-setup'],
     duel: [E, 'Down', E, '=duel-track', E, '=duel-car-1', E, '=duel-car-2', E, '=duel-setup', E, 15000, '=duel-race', 'Escape', 1000, '=duel-pause'],
-    championship: [E, E, '=championship', E, '=tournament', 'Right', '=tournament-locked', 'Left', E, '=car', E, 1200, '=loading', ...PAUSE, '=pause', 'Down', 'Down', '=pause-restart', 'Up', E, '=pause-question'],
-    win: [...[E, ...CHAMPIONSHIP], ...finish('2651415214'), 3000, '=place-first', E, 2000, '=race-results', E, 2000, '=tournament-results', E, 2000, '=tournament-won', E, 2000, '=new-car', E, 2000, '=name', E, 1000, '=name-letter', ...Array(10).fill('Right'), E, 1000, '=name-ten'],
-    lose: [...[E, ...CHAMPIONSHIP], ...finish('1346345236'), 3000, '=place-last', E, 2000, '=race-results-lost', E, 2000, '=tournament-results-lost', E, 2000, '=tournament-lost', E, 1500, '=tournament-again'],
-    totalloss: [...[E, ...CHAMPIONSHIP], ...finish('2534113526').slice(0, -1), 1500, '=total-loss'],
+    championship: [E, E, '=championship', E, '=tournament', 'Right', '=tournament-locked', 'Left', E, '=car', 'Enter!', { original: 1500, port: 100 }, '!loading', ...PAUSE, '=pause', 'Down', 'Down', '=pause-restart', 'Up', E, '=pause-question'],
+    win: [...[E, ...CHAMPIONSHIP], ...finish('2651415214'), '=finished', E, 2000, '=place-first', E, 2000, '=race-results', E, 2000, '=tournament-results', E, 2000, '=tournament-won', E, 2000, '=new-car', E, 2000, '=name', E, 1000, '=name-letter', ...Array(10).fill('Right'), E, 1000, '=name-ten'],
+    lose: [...[E, ...CHAMPIONSHIP], ...finish('1346345236'), 1000, E, 2000, '=place-last', E, 2000, '=race-results-lost', E, 2000, '=tournament-results-lost', E, 2000, '=tournament-lost', E, 1500, '=tournament-again'],
+    totalloss: [...[E, ...CHAMPIONSHIP], ...finish('2534113526').slice(0, -1), 800, '=total-loss'],
     unlocked: [E, ...code('426535'), E, '=championship-unlocked', ...Array(5).fill('Down'), E, '=championship-six', 'Escape', 'Escape', ...code('126656'), 'Right', 'Right', E, 'Left', '=track-last', E, 'Left', '=car-last'],
 };
 
-/** Runs one route: names after = are pictures, numbers are waits, the rest are keys. */
+/** Runs one route: names after = are pictures (after ! at once), numbers are waits, the rest are keys. */
 async function run(name, { tap, shoot }) {
     for (const step of ROUTES[name]) {
         if (typeof step === 'number') await wait(step);
+        else if (typeof step === 'object') await wait(step[target]);
+        else if (step.startsWith('!')) await shoot(step.slice(1));
+        else if (step === 'Enter!') await tap(E);
         else if (step.startsWith('=')) { await wait(500); await shoot(step.slice(1)); }
         else { await tap(step); await wait(step === E || step === 'Escape' ? 1300 : 350); }
     }

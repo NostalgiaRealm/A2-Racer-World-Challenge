@@ -24,6 +24,12 @@ const scanCodes = new Map([
     ['ArrowRight', 0xcd], ['End', 0xcf], ['ArrowDown', 0xd0], ['PageDown', 0xd1], ['Insert', 0xd2], ['Delete', 0xd3],
 ]);
 
+// The original's own names for its keys come from the keyboard layout. Until a key has been
+// pressed, or the browser tells the layout, it is named as on a US keyboard.
+const usual = new Map([...'QWERTYUIOPASDFGHJKLZXCVBNM'].map(letter => ['Key' + letter, letter.toLowerCase()])
+    .concat([...'1234567890'].map(digit => ['Digit' + digit, digit]))
+    .concat(Object.entries({ Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Backquote: '`', Backslash: '\\', Comma: ',', Period: '.', Slash: '/' })));
+
 /** DirectInput keyboard slots 7–9. The guest stdcall thunk owns stack cleanup. */
 export class DirectInputKeyboardHost {
     #memory;
@@ -33,6 +39,10 @@ export class DirectInputKeyboardHost {
 
     constructor(memory) {
         this.#memory = memory;
+        for (const [code, character] of usual) this.#characters.set(scanCodes.get(code), character);
+        globalThis.navigator?.keyboard?.getLayoutMap?.().then(layout => {
+            for (const code of usual.keys()) if (layout.get(code)) this.#characters.set(scanCodes.get(code), layout.get(code));
+        }).catch(() => {});
     }
 
     registerDevice(receiver) {
