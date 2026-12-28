@@ -1,0 +1,29 @@
+{
+  "name": "world-challenge-port",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser and desktop port of A2 Racer, Autobahn Raser, London Racer and Paris-Marseille Racing - World Challenge (Davilex, 2003): the original program recompiled to WebAssembly",
+  "main": "electron/main.mjs",
+  "desktopName": "worldchallenge.desktop",
+  "author": "NostalgiaRealm",
+  "homepage": "https://github.com/NostalgiaRealm/A2-Racer-World-Challenge",
+  "license": "UNLICENSED",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "bundle": "node tools/bundle.mjs",
+    "start": "node tools/bundle.mjs && node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "preview": "node tools/serve.mjs dist",
+    "desktop": "npm run bundle && electron .",
+    "desktop:linux": "npm run build && electron-builder --linux --x64 --publish never",
+    "desktop:win": "npm run build && electron-builder --win --x64 --publish never",
+    "release:archives": "node tools/package-release.mjs"
+  },
+  "devDependencies": {
+    "electron": "44.9.2",
+    "electron-builder": "26.15.3",
+    "esbuild": "0.28.2",
+    "playwright": "1.58.2"
+  }
+}

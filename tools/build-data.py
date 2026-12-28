@@ -57,7 +57,7 @@ def main():
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--media', type=Path, default=root / 'work/media')
-    parser.add_argument('--output', type=Path, default=root / 'build/site/data')
+    parser.add_argument('--output', type=Path, default=root / 'game/data')
     args = parser.parse_args()
     packs, where, releases, songs, total = {}, {}, {}, {}, 0
 

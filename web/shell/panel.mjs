@@ -63,7 +63,7 @@ export class SettingsPanel {
                 <button type="button" data-do="race">${t('devRace')}</button>
                 <p id="set-info"></p>
             </div>
-            <p><a href="licenses/index.html" target="_blank" rel="noopener">${t('licenses')}</a></p>
+            <p><a href="licenses.html" target="_blank" rel="noopener">${t('licenses')}</a></p>
             </div><div class="bottom"><button type="button" data-do="other">${t('other')}</button><button type="button" data-do="close">${t('close')}</button></div>`;
         for (const button of this.#root.querySelectorAll('[data-do]')) button.addEventListener('click', () => {
             if (button.dataset.do === 'close') this.close(); else this.#actions[button.dataset.do](this.#find('cheat').value);

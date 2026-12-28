@@ -19,7 +19,7 @@
 <body>
 <canvas id="screen" tabindex="0"></canvas>
 <div id="controls">
-  <div id="wheel" hidden><img src="art/steering-wheel.svg" alt="" draggable="false"><i>▲</i><i>▼</i></div>
+  <div id="wheel" hidden><img data-art="wheel" alt="" draggable="false"><i>▲</i><i>▼</i></div>
   <div id="race-buttons" hidden>
     <button type="button" data-press="nitro" data-key="nitro"></button><button type="button" data-press="handbrake" data-key="handbrake"></button>
     <button type="button" data-press="camera" data-key="camera"></button><button type="button" data-press="respawn" data-key="respawn"></button>
@@ -35,11 +35,25 @@
 <div id="corner">
   <button type="button" id="b-full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
   <button type="button" id="b-mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2"/><path class="off" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
-  <button type="button" id="b-settings"><img src="art/corkwheel.webp" alt=""></button>
+  <button type="button" id="b-settings"><img data-art="corkwheel" alt=""></button>
 </div>
 <div id="fps" hidden></div>
 <div id="status" role="status" hidden><p id="status-text"></p><div id="bar"><i></i></div><button type="button" id="status-button" hidden></button></div>
 <div id="settings" role="dialog" aria-modal="true" hidden></div>
-<script type="module" src="shell/main.mjs"></script>
+<script type="application/json" id="file-map">null</script>
+<script>
+// The program of the page. A server that is busy, a connection that breaks and a file that ends early
+// all leave it unstarted: ask again, past what the browser kept.
+(function load(attempt) {
+    var hash = JSON.parse(document.getElementById('file-map').textContent || 'null'), script = document.createElement('script');
+    script.src = (hash ? 'v/' + hash['main.js'] + '/' : '') + 'main.js' + (attempt ? '?retry=' + Date.now().toString(36) : '');
+    script.onload = script.onerror = function () {
+        if (globalThis.started) return;
+        script.remove();
+        setTimeout(load, Math.min(30000, 1000 * Math.pow(2, attempt)), attempt + 1);
+    };
+    document.head.append(script);
+})(0);
+</script>
 </body>
 </html>

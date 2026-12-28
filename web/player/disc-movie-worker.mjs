@@ -1,4 +1,5 @@
 import LibAV from '../movie-codec/libav-beach.mjs';
+import factory from '../movie-codec/libav-6.11.9.0.2-beach.wasm.mjs';
 
 const INPUT = 'original.avi';
 const FRAME_RATE = 25;
@@ -10,7 +11,7 @@ let pendingRange;
 async function open(length, wasm) {
     const url = wasm ? URL.createObjectURL(wasm) : undefined;
     let av;
-    try { av = await LibAV.LibAV({ noworker:true, nothreads:true, wasmurl:url }); }
+    try { av = await LibAV.LibAV({ noworker:true, nothreads:true, factory, wasmurl:url }); }
     finally { if (url) URL.revokeObjectURL(url); }
     av.onblockread = async (name, position, requested) => {
         const left = length - position;

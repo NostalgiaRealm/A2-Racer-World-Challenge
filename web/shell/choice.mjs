@@ -1,6 +1,7 @@
 // The first screen, on every start: which of the five editions, with which cars. Made from the game's
 // own menu pictures. The last choice only has the focus.
 import { EDITIONS, CARS } from '../player/editions.mjs';
+import { ART } from './art.mjs';
 import { settings } from './settings.mjs';
 import { language, setLanguage, t } from './strings.mjs';
 
@@ -30,8 +31,8 @@ export class ChoiceScreen {
     build(focused) {
         this.#root.innerHTML = `<header><h1>${t('choose')}</h1></header>
             <main>${EDITIONS.map(({ id, tag, name, title, overlay }) => `<button type="button" class="edition" data-edition="${id}" lang="${tag}">
-                <img src="${globalThis.assetUrl(`art/${LOGOS[id]}.webp`)}" alt="${title}" width="512" height="256"><span>${name}</span>${overlay ? `<small lang="${language()}">${t('community')}</small>` : ''}</button>`).join('')}</main>
-            <footer><fieldset><legend>${t('cars')}</legend>${CARS.map(year => `<label><input type="radio" name="cars" value="${year}"><img src="${globalThis.assetUrl(`art/cars${year}.webp`)}" alt="" width="128" height="128"><b>${year}</b></label>`).join('')}</fieldset></footer>`;
+                <img src="${ART[LOGOS[id]]}" alt="${title}" width="512" height="256"><span>${name}</span>${overlay ? `<small lang="${language()}">${t('community')}</small>` : ''}</button>`).join('')}</main>
+            <footer><fieldset><legend>${t('cars')}</legend>${CARS.map(year => `<label><input type="radio" name="cars" value="${year}"><img src="${ART['cars' + year]}" alt="" width="128" height="128"><b>${year}</b></label>`).join('')}</fieldset></footer>`;
         for (const button of this.#root.querySelectorAll('.edition')) {
             button.addEventListener('click', () => this.#start(EDITIONS.find(({ id }) => id === button.dataset.edition)));
         }

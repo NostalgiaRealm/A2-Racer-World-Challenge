@@ -1,0 +1,828 @@
+{
+ "schema": 1,
+ "program": "WR.exe",
+ "imageSha256": "5bd169ec3b450423b6dde188ca484b59e3f7c425586bbcef19980806f0b72a0b",
+ "imageBase": 4194304,
+ "imageEnd": 6760040,
+ "wasmSha256": "bd02bf3d403335a8b55664cf38ce84d76b55c24d28de7044724bd944b9c02b16",
+ "layout": {
+  "TIB_BASE": 4128768,
+  "STACK_LOW": 1048576,
+  "STACK_TOP": 4063232,
+  "MEM_PAGES": 4096,
+  "N_THUNKS": 2048,
+  "THUNK_BASE": 4161536,
+  "POP_TABLE": 65536,
+  "HEAP_BASE": 25165824
+ },
+ "imports": [
+  {
+   "address": 6324224,
+   "slot": 0,
+   "name": "COMCTL32.DLL!InitCommonControlsEx"
+  },
+  {
+   "address": 6324232,
+   "slot": 1,
+   "name": "DDRAW.DLL!DirectDrawEnumerateA"
+  },
+  {
+   "address": 6324240,
+   "slot": 2,
+   "name": "DINPUT.DLL!DirectInputCreateA"
+  },
+  {
+   "address": 6324248,
+   "slot": 3,
+   "name": "GDI32.DLL!GetStockObject"
+  },
+  {
+   "address": 6324256,
+   "slot": 69,
+   "name": "KERNEL32.DLL!lstrlenA"
+  },
+  {
+   "address": 6324260,
+   "slot": 8,
+   "name": "KERNEL32.DLL!DeleteFileA"
+  },
+  {
+   "address": 6324264,
+   "slot": 10,
+   "name": "KERNEL32.DLL!FindClose"
+  },
+  {
+   "address": 6324268,
+   "slot": 11,
+   "name": "KERNEL32.DLL!FindFirstFileA"
+  },
+  {
+   "address": 6324272,
+   "slot": 49,
+   "name": "KERNEL32.DLL!MultiByteToWideChar"
+  },
+  {
+   "address": 6324276,
+   "slot": 45,
+   "name": "KERNEL32.DLL!IsBadReadPtr"
+  },
+  {
+   "address": 6324280,
+   "slot": 26,
+   "name": "KERNEL32.DLL!GetModuleFileNameA"
+  },
+  {
+   "address": 6324284,
+   "slot": 24,
+   "name": "KERNEL32.DLL!GetLastError"
+  },
+  {
+   "address": 6324288,
+   "slot": 22,
+   "name": "KERNEL32.DLL!GetFileAttributesA"
+  },
+  {
+   "address": 6324292,
+   "slot": 30,
+   "name": "KERNEL32.DLL!GetStartupInfoA"
+  },
+  {
+   "address": 6324296,
+   "slot": 36,
+   "name": "KERNEL32.DLL!GetVersion"
+  },
+  {
+   "address": 6324300,
+   "slot": 9,
+   "name": "KERNEL32.DLL!ExitProcess"
+  },
+  {
+   "address": 6324304,
+   "slot": 35,
+   "name": "KERNEL32.DLL!GetTimeZoneInformation"
+  },
+  {
+   "address": 6324308,
+   "slot": 34,
+   "name": "KERNEL32.DLL!GetSystemTime"
+  },
+  {
+   "address": 6324312,
+   "slot": 25,
+   "name": "KERNEL32.DLL!GetLocalTime"
+  },
+  {
+   "address": 6324316,
+   "slot": 38,
+   "name": "KERNEL32.DLL!HeapAlloc"
+  },
+  {
+   "address": 6324320,
+   "slot": 41,
+   "name": "KERNEL32.DLL!HeapFree"
+  },
+  {
+   "address": 6324324,
+   "slot": 63,
+   "name": "KERNEL32.DLL!TerminateProcess"
+  },
+  {
+   "address": 6324328,
+   "slot": 18,
+   "name": "KERNEL32.DLL!GetCurrentProcess"
+  },
+  {
+   "address": 6324332,
+   "slot": 43,
+   "name": "KERNEL32.DLL!HeapSize"
+  },
+  {
+   "address": 6324336,
+   "slot": 55,
+   "name": "KERNEL32.DLL!RtlUnwind"
+  },
+  {
+   "address": 6324340,
+   "slot": 58,
+   "name": "KERNEL32.DLL!SetFileAttributesA"
+  },
+  {
+   "address": 6324344,
+   "slot": 29,
+   "name": "KERNEL32.DLL!GetProcAddress"
+  },
+  {
+   "address": 6324348,
+   "slot": 42,
+   "name": "KERNEL32.DLL!HeapReAlloc"
+  },
+  {
+   "address": 6324352,
+   "slot": 53,
+   "name": "KERNEL32.DLL!RaiseException"
+  },
+  {
+   "address": 6324356,
+   "slot": 48,
+   "name": "KERNEL32.DLL!LoadLibraryA"
+  },
+  {
+   "address": 6324360,
+   "slot": 64,
+   "name": "KERNEL32.DLL!UnhandledExceptionFilter"
+  },
+  {
+   "address": 6324364,
+   "slot": 19,
+   "name": "KERNEL32.DLL!GetEnvironmentStrings"
+  },
+  {
+   "address": 6324368,
+   "slot": 17,
+   "name": "KERNEL32.DLL!GetCommandLineA"
+  },
+  {
+   "address": 6324372,
+   "slot": 67,
+   "name": "KERNEL32.DLL!WideCharToMultiByte"
+  },
+  {
+   "address": 6324376,
+   "slot": 27,
+   "name": "KERNEL32.DLL!GetModuleHandleA"
+  },
+  {
+   "address": 6324380,
+   "slot": 20,
+   "name": "KERNEL32.DLL!GetEnvironmentStringsW"
+  },
+  {
+   "address": 6324384,
+   "slot": 60,
+   "name": "KERNEL32.DLL!SetHandleCount"
+  },
+  {
+   "address": 6324388,
+   "slot": 31,
+   "name": "KERNEL32.DLL!GetStdHandle"
+  },
+  {
+   "address": 6324392,
+   "slot": 23,
+   "name": "KERNEL32.DLL!GetFileType"
+  },
+  {
+   "address": 6324396,
+   "slot": 21,
+   "name": "KERNEL32.DLL!GetEnvironmentVariableA"
+  },
+  {
+   "address": 6324400,
+   "slot": 37,
+   "name": "KERNEL32.DLL!GetVersionExA"
+  },
+  {
+   "address": 6324404,
+   "slot": 40,
+   "name": "KERNEL32.DLL!HeapDestroy"
+  },
+  {
+   "address": 6324408,
+   "slot": 39,
+   "name": "KERNEL32.DLL!HeapCreate"
+  },
+  {
+   "address": 6324412,
+   "slot": 66,
+   "name": "KERNEL32.DLL!VirtualFree"
+  },
+  {
+   "address": 6324416,
+   "slot": 68,
+   "name": "KERNEL32.DLL!WriteFile"
+  },
+  {
+   "address": 6324420,
+   "slot": 46,
+   "name": "KERNEL32.DLL!LCMapStringA"
+  },
+  {
+   "address": 6324424,
+   "slot": 47,
+   "name": "KERNEL32.DLL!LCMapStringW"
+  },
+  {
+   "address": 6324428,
+   "slot": 4,
+   "name": "KERNEL32.DLL!CloseHandle"
+  },
+  {
+   "address": 6324432,
+   "slot": 65,
+   "name": "KERNEL32.DLL!VirtualAlloc"
+  },
+  {
+   "address": 6324436,
+   "slot": 62,
+   "name": "KERNEL32.DLL!SetUnhandledExceptionFilter"
+  },
+  {
+   "address": 6324440,
+   "slot": 15,
+   "name": "KERNEL32.DLL!GetACP"
+  },
+  {
+   "address": 6324444,
+   "slot": 28,
+   "name": "KERNEL32.DLL!GetOEMCP"
+  },
+  {
+   "address": 6324448,
+   "slot": 54,
+   "name": "KERNEL32.DLL!ReadFile"
+  },
+  {
+   "address": 6324452,
+   "slot": 59,
+   "name": "KERNEL32.DLL!SetFilePointer"
+  },
+  {
+   "address": 6324456,
+   "slot": 12,
+   "name": "KERNEL32.DLL!FlushFileBuffers"
+  },
+  {
+   "address": 6324460,
+   "slot": 32,
+   "name": "KERNEL32.DLL!GetStringTypeA"
+  },
+  {
+   "address": 6324464,
+   "slot": 33,
+   "name": "KERNEL32.DLL!GetStringTypeW"
+  },
+  {
+   "address": 6324468,
+   "slot": 61,
+   "name": "KERNEL32.DLL!SetStdHandle"
+  },
+  {
+   "address": 6324472,
+   "slot": 7,
+   "name": "KERNEL32.DLL!CreateFileA"
+  },
+  {
+   "address": 6324476,
+   "slot": 44,
+   "name": "KERNEL32.DLL!IsBadCodePtr"
+  },
+  {
+   "address": 6324480,
+   "slot": 56,
+   "name": "KERNEL32.DLL!SetEndOfFile"
+  },
+  {
+   "address": 6324484,
+   "slot": 5,
+   "name": "KERNEL32.DLL!CompareStringA"
+  },
+  {
+   "address": 6324488,
+   "slot": 6,
+   "name": "KERNEL32.DLL!CompareStringW"
+  },
+  {
+   "address": 6324492,
+   "slot": 57,
+   "name": "KERNEL32.DLL!SetEnvironmentVariableA"
+  },
+  {
+   "address": 6324496,
+   "slot": 51,
+   "name": "KERNEL32.DLL!QueryPerformanceCounter"
+  },
+  {
+   "address": 6324500,
+   "slot": 52,
+   "name": "KERNEL32.DLL!QueryPerformanceFrequency"
+  },
+  {
+   "address": 6324504,
+   "slot": 50,
+   "name": "KERNEL32.DLL!OutputDebugStringA"
+  },
+  {
+   "address": 6324508,
+   "slot": 13,
+   "name": "KERNEL32.DLL!FreeEnvironmentStringsA"
+  },
+  {
+   "address": 6324512,
+   "slot": 14,
+   "name": "KERNEL32.DLL!FreeEnvironmentStringsW"
+  },
+  {
+   "address": 6324516,
+   "slot": 16,
+   "name": "KERNEL32.DLL!GetCPInfo"
+  },
+  {
+   "address": 6324524,
+   "slot": 133,
+   "name": "USER32.DLL!EndPaint"
+  },
+  {
+   "address": 6324528,
+   "slot": 141,
+   "name": "USER32.DLL!LoadIconA"
+  },
+  {
+   "address": 6324532,
+   "slot": 144,
+   "name": "USER32.DLL!MoveWindow"
+  },
+  {
+   "address": 6324536,
+   "slot": 138,
+   "name": "USER32.DLL!GetWindowRect"
+  },
+  {
+   "address": 6324540,
+   "slot": 134,
+   "name": "USER32.DLL!GetClientRect"
+  },
+  {
+   "address": 6324544,
+   "slot": 150,
+   "name": "USER32.DLL!SendMessageA"
+  },
+  {
+   "address": 6324548,
+   "slot": 149,
+   "name": "USER32.DLL!SendDlgItemMessageA"
+  },
+  {
+   "address": 6324552,
+   "slot": 152,
+   "name": "USER32.DLL!SetWindowTextA"
+  },
+  {
+   "address": 6324556,
+   "slot": 132,
+   "name": "USER32.DLL!EndDialog"
+  },
+  {
+   "address": 6324560,
+   "slot": 148,
+   "name": "USER32.DLL!RegisterClassA"
+  },
+  {
+   "address": 6324564,
+   "slot": 137,
+   "name": "USER32.DLL!GetWindowLongA"
+  },
+  {
+   "address": 6324568,
+   "slot": 139,
+   "name": "USER32.DLL!IsWindow"
+  },
+  {
+   "address": 6324572,
+   "slot": 129,
+   "name": "USER32.DLL!DestroyWindow"
+  },
+  {
+   "address": 6324576,
+   "slot": 127,
+   "name": "USER32.DLL!CreateWindowExA"
+  },
+  {
+   "address": 6324580,
+   "slot": 158,
+   "name": "USER32.DLL!UpdateWindow"
+  },
+  {
+   "address": 6324584,
+   "slot": 154,
+   "name": "USER32.DLL!ShowWindow"
+  },
+  {
+   "address": 6324588,
+   "slot": 124,
+   "name": "USER32.DLL!AdjustWindowRect"
+  },
+  {
+   "address": 6324592,
+   "slot": 146,
+   "name": "USER32.DLL!PostMessageA"
+  },
+  {
+   "address": 6324596,
+   "slot": 140,
+   "name": "USER32.DLL!LoadCursorA"
+  },
+  {
+   "address": 6324600,
+   "slot": 125,
+   "name": "USER32.DLL!BeginPaint"
+  },
+  {
+   "address": 6324604,
+   "slot": 147,
+   "name": "USER32.DLL!PostQuitMessage"
+  },
+  {
+   "address": 6324608,
+   "slot": 128,
+   "name": "USER32.DLL!DefWindowProcA"
+  },
+  {
+   "address": 6324612,
+   "slot": 155,
+   "name": "USER32.DLL!ToAsciiEx"
+  },
+  {
+   "address": 6324616,
+   "slot": 142,
+   "name": "USER32.DLL!MapVirtualKeyExA"
+  },
+  {
+   "address": 6324620,
+   "slot": 136,
+   "name": "USER32.DLL!GetKeyboardState"
+  },
+  {
+   "address": 6324624,
+   "slot": 151,
+   "name": "USER32.DLL!SetKeyboardState"
+  },
+  {
+   "address": 6324628,
+   "slot": 135,
+   "name": "USER32.DLL!GetKeyboardLayout"
+  },
+  {
+   "address": 6324632,
+   "slot": 143,
+   "name": "USER32.DLL!MessageBoxA"
+  },
+  {
+   "address": 6324636,
+   "slot": 126,
+   "name": "USER32.DLL!ClientToScreen"
+  },
+  {
+   "address": 6324640,
+   "slot": 145,
+   "name": "USER32.DLL!PeekMessageA"
+  },
+  {
+   "address": 6324644,
+   "slot": 156,
+   "name": "USER32.DLL!TranslateAcceleratorA"
+  },
+  {
+   "address": 6324648,
+   "slot": 157,
+   "name": "USER32.DLL!TranslateMessage"
+  },
+  {
+   "address": 6324652,
+   "slot": 131,
+   "name": "USER32.DLL!DispatchMessageA"
+  },
+  {
+   "address": 6324656,
+   "slot": 153,
+   "name": "USER32.DLL!ShowCursor"
+  },
+  {
+   "address": 6324660,
+   "slot": 130,
+   "name": "USER32.DLL!DialogBoxIndirectParamA"
+  },
+  {
+   "address": 6324668,
+   "slot": 159,
+   "name": "WINMM.DLL!timeGetTime"
+  },
+  {
+   "address": 6324676,
+   "slot": 117,
+   "name": "MSS32.DLL!_AIL_startup@0"
+  },
+  {
+   "address": 6324680,
+   "slot": 103,
+   "name": "MSS32.DLL!_AIL_set_redist_directory@4"
+  },
+  {
+   "address": 6324684,
+   "slot": 113,
+   "name": "MSS32.DLL!_AIL_shutdown@0"
+  },
+  {
+   "address": 6324688,
+   "slot": 85,
+   "name": "MSS32.DLL!_AIL_open_digital_driver@16"
+  },
+  {
+   "address": 6324692,
+   "slot": 99,
+   "name": "MSS32.DLL!_AIL_set_3D_speaker_type@8"
+  },
+  {
+   "address": 6324696,
+   "slot": 77,
+   "name": "MSS32.DLL!_AIL_close_digital_driver@4"
+  },
+  {
+   "address": 6324700,
+   "slot": 76,
+   "name": "MSS32.DLL!_AIL_close_3D_provider@4"
+  },
+  {
+   "address": 6324704,
+   "slot": 90,
+   "name": "MSS32.DLL!_AIL_set_3D_orientation@28"
+  },
+  {
+   "address": 6324708,
+   "slot": 100,
+   "name": "MSS32.DLL!_AIL_set_3D_velocity_vector@16"
+  },
+  {
+   "address": 6324712,
+   "slot": 91,
+   "name": "MSS32.DLL!_AIL_set_3D_position@16"
+  },
+  {
+   "address": 6324716,
+   "slot": 93,
+   "name": "MSS32.DLL!_AIL_set_3D_room_type@8"
+  },
+  {
+   "address": 6324720,
+   "slot": 75,
+   "name": "MSS32.DLL!_AIL_close_3D_listener@4"
+  },
+  {
+   "address": 6324724,
+   "slot": 79,
+   "name": "MSS32.DLL!_AIL_enumerate_3D_providers@12"
+  },
+  {
+   "address": 6324728,
+   "slot": 92,
+   "name": "MSS32.DLL!_AIL_set_3D_provider_preference@12"
+  },
+  {
+   "address": 6324732,
+   "slot": 70,
+   "name": "MSS32.DLL!_AIL_3D_room_type@4"
+  },
+  {
+   "address": 6324736,
+   "slot": 84,
+   "name": "MSS32.DLL!_AIL_open_3D_provider@4"
+  },
+  {
+   "address": 6324740,
+   "slot": 89,
+   "name": "MSS32.DLL!_AIL_sample_status@4"
+  },
+  {
+   "address": 6324744,
+   "slot": 71,
+   "name": "MSS32.DLL!_AIL_3D_sample_status@4"
+  },
+  {
+   "address": 6324748,
+   "slot": 121,
+   "name": "MSS32.DLL!_AIL_stream_status@4"
+  },
+  {
+   "address": 6324752,
+   "slot": 116,
+   "name": "MSS32.DLL!_AIL_start_stream@4"
+  },
+  {
+   "address": 6324756,
+   "slot": 109,
+   "name": "MSS32.DLL!_AIL_set_stream_loop_count@8"
+  },
+  {
+   "address": 6324760,
+   "slot": 86,
+   "name": "MSS32.DLL!_AIL_open_stream@12"
+  },
+  {
+   "address": 6324764,
+   "slot": 115,
+   "name": "MSS32.DLL!_AIL_start_sample@4"
+  },
+  {
+   "address": 6324768,
+   "slot": 105,
+   "name": "MSS32.DLL!_AIL_set_sample_loop_count@8"
+  },
+  {
+   "address": 6324772,
+   "slot": 104,
+   "name": "MSS32.DLL!_AIL_set_sample_file@12"
+  },
+  {
+   "address": 6324776,
+   "slot": 83,
+   "name": "MSS32.DLL!_AIL_open_3D_listener@4"
+  },
+  {
+   "address": 6324780,
+   "slot": 82,
+   "name": "MSS32.DLL!_AIL_init_sample@4"
+  },
+  {
+   "address": 6324784,
+   "slot": 94,
+   "name": "MSS32.DLL!_AIL_set_3D_sample_distances@12"
+  },
+  {
+   "address": 6324788,
+   "slot": 95,
+   "name": "MSS32.DLL!_AIL_set_3D_sample_file@8"
+  },
+  {
+   "address": 6324792,
+   "slot": 119,
+   "name": "MSS32.DLL!_AIL_stop_sample@4"
+  },
+  {
+   "address": 6324796,
+   "slot": 118,
+   "name": "MSS32.DLL!_AIL_stop_3D_sample@4"
+  },
+  {
+   "address": 6324800,
+   "slot": 78,
+   "name": "MSS32.DLL!_AIL_close_stream@4"
+  },
+  {
+   "address": 6324804,
+   "slot": 112,
+   "name": "MSS32.DLL!_AIL_set_stream_volume@8"
+  },
+  {
+   "address": 6324808,
+   "slot": 108,
+   "name": "MSS32.DLL!_AIL_set_sample_volume@8"
+  },
+  {
+   "address": 6324812,
+   "slot": 98,
+   "name": "MSS32.DLL!_AIL_set_3D_sample_volume@8"
+  },
+  {
+   "address": 6324816,
+   "slot": 111,
+   "name": "MSS32.DLL!_AIL_set_stream_playback_rate@8"
+  },
+  {
+   "address": 6324820,
+   "slot": 120,
+   "name": "MSS32.DLL!_AIL_stream_info@20"
+  },
+  {
+   "address": 6324824,
+   "slot": 107,
+   "name": "MSS32.DLL!_AIL_set_sample_playback_rate@8"
+  },
+  {
+   "address": 6324828,
+   "slot": 72,
+   "name": "MSS32.DLL!_AIL_WAV_info@8"
+  },
+  {
+   "address": 6324832,
+   "slot": 97,
+   "name": "MSS32.DLL!_AIL_set_3D_sample_playback_rate@8"
+  },
+  {
+   "address": 6324836,
+   "slot": 110,
+   "name": "MSS32.DLL!_AIL_set_stream_pan@8"
+  },
+  {
+   "address": 6324840,
+   "slot": 106,
+   "name": "MSS32.DLL!_AIL_set_sample_pan@8"
+  },
+  {
+   "address": 6324844,
+   "slot": 81,
+   "name": "MSS32.DLL!_AIL_file_size@4"
+  },
+  {
+   "address": 6324848,
+   "slot": 80,
+   "name": "MSS32.DLL!_AIL_file_read@8"
+  },
+  {
+   "address": 6324852,
+   "slot": 74,
+   "name": "MSS32.DLL!_AIL_allocate_sample_handle@4"
+  },
+  {
+   "address": 6324856,
+   "slot": 73,
+   "name": "MSS32.DLL!_AIL_allocate_3D_sample_handle@4"
+  },
+  {
+   "address": 6324860,
+   "slot": 88,
+   "name": "MSS32.DLL!_AIL_release_sample_handle@4"
+  },
+  {
+   "address": 6324864,
+   "slot": 87,
+   "name": "MSS32.DLL!_AIL_release_3D_sample_handle@4"
+  },
+  {
+   "address": 6324868,
+   "slot": 101,
+   "name": "MSS32.DLL!_AIL_set_DirectSound_HWND@8"
+  },
+  {
+   "address": 6324872,
+   "slot": 102,
+   "name": "MSS32.DLL!_AIL_set_file_callbacks@16"
+  },
+  {
+   "address": 6324876,
+   "slot": 114,
+   "name": "MSS32.DLL!_AIL_start_3D_sample@4"
+  },
+  {
+   "address": 6324880,
+   "slot": 96,
+   "name": "MSS32.DLL!_AIL_set_3D_sample_loop_count@8"
+  },
+  {
+   "address": 6324888,
+   "slot": 123,
+   "name": "OLE32.DLL!CoInitialize"
+  },
+  {
+   "address": 6324892,
+   "slot": 122,
+   "name": "OLE32.DLL!CoCreateInstance"
+  }
+ ],
+ "cullScale": 983072,
+ "drivers": 983088,
+ "steering": 983104,
+ "presets": 983120,
+ "qhullContinuation": {
+  "buffer": 6657476,
+  "resume": 6143206
+ }
+}

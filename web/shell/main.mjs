@@ -1,6 +1,7 @@
 import { play } from '../player/player.mjs';
 import { EDITIONS } from '../player/editions.mjs';
 import { Downloads } from '../player/downloads.mjs';
+import { ART } from './art.mjs';
 import { ChoiceScreen } from './choice.mjs';
 import { GameControls } from './controls.mjs';
 import { Gamepads } from './gamepads.mjs';
@@ -18,7 +19,8 @@ let session = null, controls = null, starting = false, notice = null;
 
 // The page of a release has a list of its files with the version of each: docs/hosting.md.
 const files = JSON.parse($('file-map')?.textContent ?? 'null');
-globalThis.assetUrl = path => files?.[path] ?? path;
+const locate = path => (files?.[path] ? `v/${files[path]}/${path}` : path);
+for (const image of document.querySelectorAll('[data-art]')) image.src = ART[image.dataset.art];
 
 function show(text, progress, action) {
     $('status').hidden = !text;
@@ -36,7 +38,7 @@ const downloads = new Downloads(document.baseURI, (state, file, retry) => {
     notice = state === 'going' ? null : state;
     if (state === 'failed') show(t('failed'), undefined, { label: t('retry'), run: () => { show(t('loading'), 0); retry(); } });
     else if (state === 'waiting' && (starting || session?.waiting)) show(t('waiting'), 0);
-}, globalThis.assetUrl);
+}, locate);
 
 const onProgress = part => {
     if (part === null) { notice = null; show(null); } else if (!notice) show(t('loading'), part);
