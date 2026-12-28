@@ -1,0 +1,697 @@
+{
+ "reference": "A2 Racer World Challenge, Dutch disc (2004), WR.exe in Wine 11.23 on a hidden 640x480 display",
+ "port": "This port in Chromium, 640x480, Dutch edition with the 2004 cars, buttons hidden with F9",
+ "gamma": 1,
+ "screens": [
+  {
+   "id": "after-championship",
+   "source": "WR.exe, CWinChampionshipUnlock",
+   "how": "tools/shoot-screens.mjs, route completed",
+   "reference": "screens/original/after-championship.png",
+   "port": "screens/port/after-championship.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "car",
+   "source": "WR.exe, CWinSelectCar",
+   "how": "tools/shoot-screens.mjs, route championship",
+   "reference": "screens/original/car.png",
+   "port": "screens/port/car.png",
+   "difference": "The car turns with the clock. Everything else compared by eye: the same."
+  },
+  {
+   "id": "car-last",
+   "source": "WR.exe, CWinSelectCar",
+   "how": "tools/shoot-screens.mjs, route unlocked",
+   "reference": "screens/original/car-last.png",
+   "port": "screens/port/car-last.png",
+   "difference": "The car turns with the clock. Everything else compared by eye: the same."
+  },
+  {
+   "id": "championship",
+   "source": "WR.exe, CWinChampionship",
+   "how": "tools/shoot-screens.mjs, route championship",
+   "reference": "screens/original/championship.png",
+   "port": "screens/port/championship.png"
+  },
+  {
+   "id": "championship-after",
+   "source": "WR.exe, CWinChampionship",
+   "how": "tools/shoot-screens.mjs, route completed",
+   "reference": "screens/original/championship-after.png",
+   "port": "screens/port/championship-after.png"
+  },
+  {
+   "id": "championship-six",
+   "source": "WR.exe, CWinLeague",
+   "how": "tools/shoot-screens.mjs, route unlocked",
+   "reference": "screens/original/championship-six.png",
+   "port": "screens/port/championship-six.png"
+  },
+  {
+   "id": "championship-unlocked",
+   "source": "WR.exe, CWinChampionship",
+   "how": "tools/shoot-screens.mjs, route unlocked",
+   "reference": "screens/original/championship-unlocked.png",
+   "port": "screens/port/championship-unlocked.png"
+  },
+  {
+   "id": "championship-won",
+   "source": "WR.exe, CWinChampionshipCompleted",
+   "how": "tools/shoot-screens.mjs, route completed",
+   "reference": "screens/original/championship-won.png",
+   "port": "screens/port/championship-won.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "controls-1",
+   "source": "WR.exe, CWinControllerPC",
+   "how": "tools/shoot-screens.mjs, route options1",
+   "reference": "screens/original/controls-1.png",
+   "port": "screens/port/controls-1.png"
+  },
+  {
+   "id": "controls-1-second",
+   "source": "WR.exe, CWinControllerPC",
+   "how": "tools/shoot-screens.mjs, route options1",
+   "reference": "screens/original/controls-1-second.png",
+   "port": "screens/port/controls-1-second.png"
+  },
+  {
+   "id": "controls-2",
+   "source": "WR.exe, CWinControllerPC",
+   "how": "tools/shoot-screens.mjs, route options1",
+   "reference": "screens/original/controls-2.png",
+   "port": "screens/port/controls-2.png"
+  },
+  {
+   "id": "credits",
+   "source": "WR.exe, CWinCredits",
+   "how": "tools/shoot-screens.mjs, route credits",
+   "reference": "screens/original/credits.png",
+   "port": "screens/port/credits.png",
+   "difference": "The text scrolls; both pictures were taken 2.5 s after opening, give or take a few lines. Text, colours and places compared by eye."
+  },
+  {
+   "id": "display",
+   "source": "WR.exe, CWinDisplay",
+   "how": "tools/shoot-screens.mjs, route options2",
+   "reference": "screens/original/display.png",
+   "port": "screens/port/display.png",
+   "ignore": [
+    {
+     "box": [
+      330,
+      108,
+      120,
+      24
+     ],
+     "why": "The letters of the chosen value fall between two pixels and are rounded a little differently. Compared by eye: same text, same place."
+    }
+   ]
+  },
+  {
+   "id": "duel-car-1",
+   "source": "WR.exe, CWinSelectCar",
+   "how": "tools/shoot-screens.mjs, route duel",
+   "reference": "screens/original/duel-car-1.png",
+   "port": "screens/port/duel-car-1.png",
+   "difference": "The car turns with the clock. Everything else compared by eye: the same."
+  },
+  {
+   "id": "duel-car-2",
+   "source": "WR.exe, CWinSelectCar",
+   "how": "tools/shoot-screens.mjs, route duel",
+   "reference": "screens/original/duel-car-2.png",
+   "port": "screens/port/duel-car-2.png",
+   "difference": "The car turns with the clock. Everything else compared by eye: the same."
+  },
+  {
+   "id": "duel-pause",
+   "source": "WR.exe, CWinPause",
+   "how": "tools/shoot-screens.mjs, route duel",
+   "reference": "screens/original/duel-pause.png",
+   "port": "screens/port/duel-pause.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "duel-race",
+   "source": "WR.exe, the race itself",
+   "how": "tools/shoot-screens.mjs, route duel",
+   "reference": "screens/original/duel-race.png",
+   "port": "screens/port/duel-race.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "duel-setup",
+   "source": "WR.exe, CWinRacerSetup",
+   "how": "tools/shoot-screens.mjs, route duel",
+   "reference": "screens/original/duel-setup.png",
+   "port": "screens/port/duel-setup.png"
+  },
+  {
+   "id": "duel-track",
+   "source": "WR.exe, CWinSelectTrack",
+   "how": "tools/shoot-screens.mjs, route duel",
+   "reference": "screens/original/duel-track.png",
+   "port": "screens/port/duel-track.png"
+  },
+  {
+   "id": "exit-question",
+   "source": "WR.exe, CWinYesNo",
+   "how": "tools/shoot-screens.mjs, route title",
+   "reference": "screens/original/exit-question.png",
+   "port": "screens/port/exit-question.png"
+  },
+  {
+   "id": "finished",
+   "source": "WR.exe, CWinFinishRace",
+   "how": "tools/shoot-screens.mjs, route win",
+   "reference": "screens/original/finished.png",
+   "port": "screens/port/finished.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "lap-records",
+   "source": "WR.exe, CWinHighscore",
+   "how": "tools/shoot-screens.mjs, route options2",
+   "reference": "screens/original/lap-records.png",
+   "port": "screens/port/lap-records.png"
+  },
+  {
+   "id": "loading",
+   "source": "WR.exe, CWinInfo",
+   "how": "tools/shoot-screens.mjs, route championship",
+   "reference": "screens/original/loading.png",
+   "port": "screens/port/loading.png",
+   "difference": "The bar and the cogwheels show how far loading is; the port loads faster."
+  },
+  {
+   "id": "menu",
+   "source": "WR.exe, CWinMain",
+   "how": "tools/shoot-screens.mjs, route title",
+   "reference": "screens/original/menu.png",
+   "port": "screens/port/menu.png"
+  },
+  {
+   "id": "menu-duel",
+   "source": "WR.exe, CWinMain",
+   "how": "tools/shoot-screens.mjs, route title",
+   "reference": "screens/original/menu-duel.png",
+   "port": "screens/port/menu-duel.png"
+  },
+  {
+   "id": "menu-options",
+   "source": "WR.exe, CWinMain",
+   "how": "tools/shoot-screens.mjs, route title",
+   "reference": "screens/original/menu-options.png",
+   "port": "screens/port/menu-options.png"
+  },
+  {
+   "id": "menu-quick-race",
+   "source": "WR.exe, CWinMain",
+   "how": "tools/shoot-screens.mjs, route title",
+   "reference": "screens/original/menu-quick-race.png",
+   "port": "screens/port/menu-quick-race.png"
+  },
+  {
+   "id": "menu-time-trial",
+   "source": "WR.exe, CWinMain",
+   "how": "tools/shoot-screens.mjs, route title",
+   "reference": "screens/original/menu-time-trial.png",
+   "port": "screens/port/menu-time-trial.png"
+  },
+  {
+   "id": "name",
+   "source": "WR.exe, CWinInputName",
+   "how": "tools/shoot-screens.mjs, route win",
+   "reference": "screens/original/name.png",
+   "port": "screens/port/name.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "name-done",
+   "source": "WR.exe, CWinLeague",
+   "how": "tools/shoot-screens.mjs, route win",
+   "reference": "screens/original/name-done.png",
+   "port": "screens/port/name-done.png"
+  },
+  {
+   "id": "name-letter",
+   "source": "WR.exe, CWinInputName",
+   "how": "tools/shoot-screens.mjs, route win",
+   "reference": "screens/original/name-letter.png",
+   "port": "screens/port/name-letter.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "name-ten",
+   "source": "WR.exe, CWinInputName",
+   "how": "tools/shoot-screens.mjs, route win",
+   "reference": "screens/original/name-ten.png",
+   "port": "screens/port/name-ten.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "new-car",
+   "source": "WR.exe, CWinLeagueUnlock",
+   "how": "tools/shoot-screens.mjs, route win",
+   "reference": "screens/original/new-car.png",
+   "port": "screens/port/new-car.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "pause",
+   "source": "WR.exe, CWinPause",
+   "how": "tools/shoot-screens.mjs, route championship",
+   "reference": "screens/original/pause.png",
+   "port": "screens/port/pause.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "pause-question",
+   "source": "WR.exe, CWinYesNo",
+   "how": "tools/shoot-screens.mjs, route championship",
+   "reference": "screens/original/pause-question.png",
+   "port": "screens/port/pause-question.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "pause-restart",
+   "source": "WR.exe, CWinPause",
+   "how": "tools/shoot-screens.mjs, route championship",
+   "reference": "screens/original/pause-restart.png",
+   "port": "screens/port/pause-restart.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "place-first",
+   "source": "WR.exe, CWinFinishRace",
+   "how": "tools/shoot-screens.mjs, route win",
+   "reference": "screens/original/place-first.png",
+   "port": "screens/port/place-first.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "place-last",
+   "source": "WR.exe, CWinFinishRace",
+   "how": "tools/shoot-screens.mjs, route lose",
+   "reference": "screens/original/place-last.png",
+   "port": "screens/port/place-last.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "prize-second",
+   "source": "WR.exe, CWinLeagueUnlock",
+   "how": "tools/shoot-screens.mjs, route completed",
+   "reference": "screens/original/prize-second.png",
+   "port": "screens/port/prize-second.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "progress",
+   "source": "WR.exe, CWinProgress",
+   "how": "tools/shoot-screens.mjs, route options1",
+   "reference": "screens/original/progress.png",
+   "port": "screens/port/progress.png"
+  },
+  {
+   "id": "quick-car",
+   "source": "WR.exe, CWinSelectCar",
+   "how": "tools/shoot-screens.mjs, route quick",
+   "reference": "screens/original/quick-car.png",
+   "port": "screens/port/quick-car.png",
+   "difference": "The car turns with the clock. Everything else compared by eye: the same."
+  },
+  {
+   "id": "quick-setup",
+   "source": "WR.exe, CWinRacerSetup",
+   "how": "tools/shoot-screens.mjs, route quick",
+   "reference": "screens/original/quick-setup.png",
+   "port": "screens/port/quick-setup.png"
+  },
+  {
+   "id": "quick-track",
+   "source": "WR.exe, CWinSelectTrack",
+   "how": "tools/shoot-screens.mjs, route quick",
+   "reference": "screens/original/quick-track.png",
+   "port": "screens/port/quick-track.png"
+  },
+  {
+   "id": "race-results",
+   "source": "WR.exe, CWinRaceResults",
+   "how": "tools/shoot-screens.mjs, route win",
+   "reference": "screens/original/race-results.png",
+   "port": "screens/port/race-results.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "race-results-lost",
+   "source": "WR.exe, CWinRaceResults",
+   "how": "tools/shoot-screens.mjs, route lose",
+   "reference": "screens/original/race-results-lost.png",
+   "port": "screens/port/race-results-lost.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "sound",
+   "source": "WR.exe, CWinSound",
+   "how": "tools/shoot-screens.mjs, route options2",
+   "reference": "screens/original/sound.png",
+   "port": "screens/port/sound.png",
+   "ignore": [
+    {
+     "box": [
+      330,
+      108,
+      120,
+      24
+     ],
+     "why": "The letters of the chosen value fall between two pixels and are rounded a little differently. Compared by eye: same text, same place."
+    }
+   ]
+  },
+  {
+   "id": "sound-changed",
+   "source": "WR.exe, CWinSound",
+   "how": "tools/shoot-screens.mjs, route options2",
+   "reference": "screens/original/sound-changed.png",
+   "port": "screens/port/sound-changed.png",
+   "ignore": [
+    {
+     "box": [
+      330,
+      108,
+      120,
+      24
+     ],
+     "why": "The letters of the chosen value fall between two pixels and are rounded a little differently. Compared by eye: same text, same place."
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "source": "WR.exe, CWinSplash",
+   "how": "tools/shoot-screens.mjs, route title",
+   "reference": "screens/original/title.png",
+   "port": "screens/port/title.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "total-loss",
+   "source": "WR.exe, CWinRetry",
+   "how": "tools/shoot-screens.mjs, route totalloss",
+   "reference": "screens/original/total-loss.png",
+   "port": "screens/port/total-loss.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "tournament",
+   "source": "WR.exe, CWinLeague",
+   "how": "tools/shoot-screens.mjs, route championship",
+   "reference": "screens/original/tournament.png",
+   "port": "screens/port/tournament.png"
+  },
+  {
+   "id": "tournament-again",
+   "source": "WR.exe, CWinLeague",
+   "how": "tools/shoot-screens.mjs, route lose",
+   "reference": "screens/original/tournament-again.png",
+   "port": "screens/port/tournament-again.png"
+  },
+  {
+   "id": "tournament-locked",
+   "source": "WR.exe, CWinLeague",
+   "how": "tools/shoot-screens.mjs, route championship",
+   "reference": "screens/original/tournament-locked.png",
+   "port": "screens/port/tournament-locked.png"
+  },
+  {
+   "id": "tournament-lost",
+   "source": "WR.exe, CWinLeagueCompleted",
+   "how": "tools/shoot-screens.mjs, route lose",
+   "reference": "screens/original/tournament-lost.png",
+   "port": "screens/port/tournament-lost.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "tournament-results",
+   "source": "WR.exe, CWinLeagueResults",
+   "how": "tools/shoot-screens.mjs, route win",
+   "reference": "screens/original/tournament-results.png",
+   "port": "screens/port/tournament-results.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "tournament-results-lost",
+   "source": "WR.exe, CWinLeagueResults",
+   "how": "tools/shoot-screens.mjs, route lose",
+   "reference": "screens/original/tournament-results-lost.png",
+   "port": "screens/port/tournament-results-lost.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "tournament-results-second",
+   "source": "WR.exe, CWinLeagueResults",
+   "how": "tools/shoot-screens.mjs, route completed",
+   "reference": "screens/original/tournament-results-second.png",
+   "port": "screens/port/tournament-results-second.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "tournament-won",
+   "source": "WR.exe, CWinLeagueCompleted",
+   "how": "tools/shoot-screens.mjs, route win",
+   "reference": "screens/original/tournament-won.png",
+   "port": "screens/port/tournament-won.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "track-last",
+   "source": "WR.exe, CWinSelectTrack",
+   "how": "tools/shoot-screens.mjs, route unlocked",
+   "reference": "screens/original/track-last.png",
+   "port": "screens/port/track-last.png"
+  },
+  {
+   "id": "trial-car",
+   "source": "WR.exe, CWinSelectCar",
+   "how": "tools/shoot-screens.mjs, route trial",
+   "reference": "screens/original/trial-car.png",
+   "port": "screens/port/trial-car.png",
+   "difference": "The car turns with the clock. Everything else compared by eye: the same."
+  },
+  {
+   "id": "trial-daytime",
+   "source": "WR.exe, CWinSelectTrack",
+   "how": "tools/shoot-screens.mjs, route trial",
+   "reference": "screens/original/trial-daytime.png",
+   "port": "screens/port/trial-daytime.png"
+  },
+  {
+   "id": "trial-loading",
+   "source": "WR.exe, CWinInfo",
+   "how": "tools/shoot-screens.mjs, route trial",
+   "reference": "screens/original/trial-loading.png",
+   "port": "screens/port/trial-loading.png",
+   "difference": "The bar and the cogwheels show how far loading is; the port loads faster."
+  },
+  {
+   "id": "trial-race",
+   "source": "WR.exe, the race itself",
+   "how": "tools/shoot-screens.mjs, route trial",
+   "reference": "screens/original/trial-race.png",
+   "port": "screens/port/trial-race.png",
+   "difference": "The race goes on behind this screen and depends on the clock, so the background is never the same picture. Menu, texts and values compared by eye: the same."
+  },
+  {
+   "id": "trial-setup",
+   "source": "WR.exe, CWinRacerSetup",
+   "how": "tools/shoot-screens.mjs, route trial",
+   "reference": "screens/original/trial-setup.png",
+   "port": "screens/port/trial-setup.png"
+  },
+  {
+   "id": "trial-track",
+   "source": "WR.exe, CWinSelectTrack",
+   "how": "tools/shoot-screens.mjs, route trial",
+   "reference": "screens/original/trial-track.png",
+   "port": "screens/port/trial-track.png"
+  },
+  {
+   "id": "trial-track-next",
+   "source": "WR.exe, CWinSelectTrack",
+   "how": "tools/shoot-screens.mjs, route trial",
+   "reference": "screens/original/trial-track-next.png",
+   "port": "screens/port/trial-track-next.png"
+  }
+ ],
+ "replaced": [],
+ "behavior": [
+  {
+   "id": "save-title",
+   "source": "WR.exe 0x506180, SaveGame.dat",
+   "how": "tools/shoot-screens.mjs, route title: every byte of the save that differs from the one on the disc",
+   "reference": "screens/original/save-title.json",
+   "port": "screens/port/save-title.json"
+  },
+  {
+   "id": "save-win",
+   "source": "WR.exe 0x506180, SaveGame.dat",
+   "how": "tools/shoot-screens.mjs, route win: every byte of the save that differs from the one on the disc, except the seconds spent racing",
+   "reference": "screens/original/save-win.json",
+   "port": "screens/port/save-win.json"
+  },
+  {
+   "id": "save-lose",
+   "source": "WR.exe 0x506180, SaveGame.dat",
+   "how": "tools/shoot-screens.mjs, route lose: every byte of the save that differs from the one on the disc, except the seconds spent racing",
+   "reference": "screens/original/save-lose.json",
+   "port": "screens/port/save-lose.json"
+  },
+  {
+   "id": "save-completed",
+   "source": "WR.exe 0x506180, SaveGame.dat",
+   "how": "tools/shoot-screens.mjs, route completed: every byte of the save that differs from the one on the disc, except the seconds spent racing",
+   "reference": "screens/original/save-completed.json",
+   "port": "screens/port/save-completed.json"
+  }
+ ],
+ "cases": {
+  "first-start": [
+   "title",
+   "menu",
+   "progress"
+  ],
+  "every-menu": [
+   "car",
+   "car-last",
+   "championship",
+   "championship-after",
+   "championship-six",
+   "championship-unlocked",
+   "controls-1",
+   "controls-1-second",
+   "controls-2",
+   "display",
+   "duel-car-1",
+   "duel-car-2",
+   "duel-setup",
+   "duel-track",
+   "exit-question",
+   "lap-records",
+   "loading",
+   "menu",
+   "menu-duel",
+   "menu-options",
+   "menu-quick-race",
+   "menu-time-trial",
+   "name-done",
+   "progress",
+   "quick-car",
+   "quick-setup",
+   "quick-track",
+   "sound",
+   "sound-changed",
+   "tournament",
+   "tournament-again",
+   "tournament-locked",
+   "track-last",
+   "trial-car",
+   "trial-daytime",
+   "trial-loading",
+   "trial-setup",
+   "trial-track",
+   "trial-track-next"
+  ],
+  "settings": [
+   "controls-1",
+   "controls-1-second",
+   "controls-2",
+   "sound",
+   "sound-changed",
+   "display",
+   "progress"
+  ],
+  "in-game-menu": [
+   "pause",
+   "pause-restart",
+   "duel-pause"
+  ],
+  "quit": [
+   "exit-question",
+   "pause-question"
+  ],
+  "failure": [
+   "total-loss",
+   "place-last",
+   "race-results-lost",
+   "tournament-results-lost",
+   "tournament-lost",
+   "tournament-again"
+  ],
+  "result": [
+   "finished",
+   "place-first",
+   "race-results",
+   "tournament-results",
+   "tournament-won"
+  ],
+  "finished-game": [
+   "championship-unlocked",
+   "championship-six",
+   "championship-after",
+   "track-last",
+   "car-last"
+  ],
+  "reward": [
+   "new-car",
+   "after-championship",
+   "championship-won"
+  ],
+  "full-list": [
+   "lap-records",
+   "track-last",
+   "car-last",
+   "name-ten"
+  ],
+  "longest-text": [
+   "name-ten",
+   "trial-setup",
+   "championship-six"
+  ],
+  "control-states": [
+   "tournament-locked",
+   "sound-changed",
+   "controls-1-second",
+   "duel-pause"
+  ],
+  "new-save": [
+   "save-title"
+  ],
+  "player-name": {
+   "none": "A name is only typed for a lap record (screens name, name-letter, name-ten), with the original letters; the main menu has no player."
+  },
+  "sounds": {
+   "none": "All sounds are started by the translated program itself from its own data; the port has no list of sounds of its own. Recorded comparison of the sounds was not made."
+  },
+  "given-once": [
+   "save-win",
+   "save-completed"
+  ],
+  "every-win": [
+   "save-win",
+   "save-completed"
+  ],
+  "shop-and-locks": [
+   "save-title",
+   "save-win"
+  ],
+  "old-save": {
+   "none": "First release: there is no earlier save of the port."
+  },
+  "unused-files": {
+   "none": "See docs/hidden-content.md for the files of the discs the program never opens."
+  }
+ }
+}

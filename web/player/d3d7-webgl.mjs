@@ -716,7 +716,14 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         place(x, y, dx, dy);
     }
 
+    // Direct3D 7 puts the middle of a pixel on a whole number and WebGL on a half: everything moves half
+    // a pixel right and down (a hair less, so an edge on a middle falls on the original's side).
+    // With several samples per pixel the edge of the screen would show, and there is nothing to align.
     function place(x, y, dx, dy) {
+        if (offscreen || drawingNative || !stats.samples) {
+            dx += 63 / 64 / viewport[2];
+            dy -= Math.sign(y) * 63 / 64 / viewport[3];
+        }
         if (framing[0] === x && framing[1] === y && framing[2] === dx && framing[3] === dy) return;
         gl.uniform4f(scene.u.framing, framing[0] = x, framing[1] = y, framing[2] = dx, framing[3] = dy);
     }

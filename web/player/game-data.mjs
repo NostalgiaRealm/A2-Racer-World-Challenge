@@ -60,7 +60,7 @@ export class GameData {
         const missing = (name, offset, length) => { this.early.push({ name, offset, length }); this.#needed.add(name); };
         // A track's own settings are read a moment before its scenery: the time to fetch it.
         const announced = new Set();
-        const seen = name => { announced.add(name); if (TRACK.test(name) && !this.get(name)) this.#needed.add(name); };
+        const seen = name => { if (TRACK.test(name)) { announced.clear(); announced.add(name); } if (TRACK.test(name) && !this.get(name)) this.#needed.add(name); };
         installed.add(image.name, new PackedData(image.bytes, image.rows, pack, missing, seen, name => TRACK.test(name) && !announced.has(name)));
         for (const [name, bytes, from, at] of overlay ? [...files, ...this.#list[overlay]] : files) {
             installed.add(name, new PackedData(bytes, bytes ? [[0, bytes, from, at]] : [], pack, missing));
