@@ -21,11 +21,12 @@ try{
 // then ran through ANGLE's Vulkan backend on the real GPU; where there is none, SwiftShader is
 // allowed. A GPU process that works is left alone; native Windows keeps its defaults. Delete
 // "gpu-software" in the profile to try the default path again.
+// Draw in software where the graphics driver has no WebGL 2, instead of not at all.
+app.commandLine.appendSwitch('enable-unsafe-swiftshader');
 const wine=process.platform==='win32'&&!!process.env.WINELOADER&&!!process.env.WINECONFIGDIR;
 const softwareFlag=join(app.getPath('userData'),'gpu-software');
 if(wine&&existsSync(softwareFlag)){
   app.commandLine.appendSwitch('disable-gpu');
-  app.commandLine.appendSwitch('enable-unsafe-swiftshader');
 }else if(wine){
   let gpuFailures=0;
   app.on('child-process-gone',(event,details)=>{

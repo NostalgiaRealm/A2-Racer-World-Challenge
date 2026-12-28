@@ -24,8 +24,8 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #choice footer label:has(:checked){border-color:var(--blue);color:#000}
 #choice footer label:focus-within{outline:3px solid #000}
 #choice footer input{position:absolute;opacity:0}
-#choice footer img{height:54px;width:auto}
-@media (max-height:430px){#choice header{position:relative;z-index:1;min-height:40px}#choice main{padding-block:16px 8px;gap:10px}.edition{width:min(17.5vw,42vh);padding:8px 6px 4px}#choice footer img{height:38px}.edition small{font-size:10px}}
+#choice footer img{mix-blend-mode:multiply;height:54px;width:auto}
+@media (max-height:430px){#choice header{position:relative;z-index:1;min-height:40px}#choice main{padding-block:16px 8px;gap:10px}.edition{width:min(17.5vw,42vh);padding:8px 6px 4px}#choice footer img{mix-blend-mode:multiply;height:38px}.edition small{font-size:10px}}
 @media (max-width:560px){.edition{width:42vw}.edition:first-child{width:62vw}}
 
 #corner{position:fixed;top:calc(var(--t) + 6px);right:calc(var(--r) + 6px);display:flex;gap:6px;z-index:25}
