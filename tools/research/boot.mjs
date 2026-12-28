@@ -1,5 +1,6 @@
 // Run the compiled program in Node on the original disc files, without a picture:
 // boot.mjs MEDIA_DIR TURNS [turn:Key ...]   (a Key such as Enter is held for 5 turns)
+// LANGUAGE_NUMBER=0..3 starts in Dutch, English, French or German.
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createGame } from '../../web/player/game.mjs';
@@ -20,7 +21,11 @@ class Archive extends MemoryData {
 }
 for (const entry of await readdir(disc, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile() || /DxSetup|REDIST|MSMEDIA|MANUALS/i.test(entry.parentPath)) continue;
-    const path = join(entry.parentPath, entry.name), bytes = new Uint8Array(await readFile(path));
+    const path = join(entry.parentPath, entry.name);
+    let bytes = new Uint8Array(await readFile(path));
+    if (process.env.LANGUAGE_NUMBER && /wr\.ini$/i.test(path)) {
+        bytes = new Uint8Array(Buffer.from(Buffer.from(bytes).toString('latin1').replace('[General]', `[General]\r\nLanguage=${process.env.LANGUAGE_NUMBER}`), 'latin1'));
+    }
     files.add(path.slice(disc.length + 1), /wr\.img$/i.test(path) ? new Archive(bytes) : new MemoryData(bytes));
 }
 const profile = { path: files._resolvePath('SaveGame.dat'), maxBytes: 1 << 20, commit() { console.log(turn, 'save'); } };

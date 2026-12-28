@@ -23,6 +23,7 @@ def soon(name):
 
 
 def pack_of(name, release):
+    if name == 'russian': return name
     if soon(name): return 'start' if release == '2004' else 'start-' + release
     if m := re.match(r'data/tracks/(track\d+)/', name): return m[1]
     if m := re.match(r'data/sound/(radio\d+)\.wav$', name): return m[1]
@@ -105,11 +106,24 @@ def main():
             if re.match(r'(radio\d+|menutrack|outrowav)$', pack): songs[pack] = {k: v for k, v in song(data).items() if k != '_'} | {'at': offset}
         releases[release] = {'image': {'name': 'WR.IMG', 'bytes': len(image), 'sha256': sha(image), 'rows': sorted(rows)}, 'files': files}
 
+    # The Russian release is the 2003 disc with these files beside the archive: its fonts,
+    # which its setup installs, and its texts, which stand on the disc and replace the English ones.
+    russian = {}
+    for folder in ('setup/app/Data', 'disc/Russian/Data'):
+        source = args.media / 'ru' / folder
+        for path in sorted(source.rglob('*')):
+            name = 'Data/' + path.relative_to(source).as_posix()
+            if path.suffix.lower() in ('.nif', '.ini'):
+                data = path.read_bytes()
+                pack, offset = store('russian', data, None)
+                russian[name] = [name, len(data), pack, offset]
+    if len(russian) != 14: raise SystemExit('Expected 14 Russian files')
+
     args.output.mkdir(parents=True, exist_ok=True)
     for old in args.output.glob('*.bin'): old.unlink()
     with ProcessPoolExecutor(8) as pool:
         listing = dict(pool.map(compress, [(n, bytes(d), args.output) for n, d in packs.items()]))
-    (args.output / 'files.json').write_text(json.dumps({'packs': listing, 'songs': songs, 'releases': releases}, separators=(',', ':')) + '\n')
+    (args.output / 'files.json').write_text(json.dumps({'packs': listing, 'songs': songs, 'releases': releases, 'russian': list(russian.values())}, separators=(',', ':')) + '\n')
     stored = sum(p['bytes'] for p in listing.values())
     print(f"{len(listing)} packs, {stored:,} bytes ({sum(p['packed'] for p in listing.values()):,} packed) for {total:,} bytes of game data")
     for name, p in sorted(listing.items()): print(f"  {name:16} {p['bytes']:>12,} {p['packed']:>12,}")

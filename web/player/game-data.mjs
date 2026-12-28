@@ -49,8 +49,8 @@ export class GameData {
             .then(() => { state.set(name, this.#list.packs[name].packed); report(); })));
     }
 
-    /** The installed game of one release. */
-    files(release) {
+    /** The installed game of one release, with the files a translation puts beside it. */
+    files(release, overlay) {
         const { image, files } = this.#list.releases[release];
         const installed = new GameFiles(FOLDER);
         const pack = name => this.get(name);
@@ -58,7 +58,7 @@ export class GameData {
         // A track's own settings are read a moment before its scenery: the time to fetch it.
         const seen = name => { if (TRACK.test(name) && !this.get(name)) this.#needed.add(name); };
         installed.add(image.name, new PackedData(image.bytes, image.rows, pack, missing, seen));
-        for (const [name, bytes, from, at] of files) {
+        for (const [name, bytes, from, at] of overlay ? [...files, ...this.#list[overlay]] : files) {
             installed.add(name, new PackedData(bytes, bytes ? [[0, bytes, from, at]] : [], pack, missing));
         }
         return installed;
