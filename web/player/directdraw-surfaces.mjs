@@ -228,7 +228,7 @@ export class DirectDrawSurfaces {
             first ||= address;
             const texture = { iid: SURFACE_IID, adapter, references: 1, caps, bits, format,
                 pixels: address + OBJECT_BYTES, width, height, pitch, size, locked: false, revision: 0,
-                window: adapter.window, level, levels: mipmaps ? levels - level : 0, attached: 0 };
+                window: adapter.window, level, levels: mipmaps ? levels - level : 0, attached: 0, first };
             this.#objects.set(address, texture);
             this.#put(address, this.#base + SURFACE_VTABLE_OFFSET);
             this.#present.registerSurface(address);
@@ -270,9 +270,16 @@ export class DirectDrawSurfaces {
     texture(address) {
         const texture = this.#objects.get(address);
         if (!texture?.pixels || texture.locked) return null;
-        const { width, height, pitch, bits, format, revision, level, size, pixels, attached } = texture;
-        return { width, height, pitch, bits, format: format.slice(), revision, level, attached,
+        const { width, height, pitch, bits, format, revision, level, levels = 0, size, pixels, attached } = texture;
+        return { width, height, pitch, bits, format: format.slice(), revision, level, levels, attached,
             bytes: new Uint8Array(this.#view.buffer, pixels, size) };
+    }
+
+    /** A level of a mipmap has changed: the renderer holds the texture by its first level. */
+    #changed(receiver) {
+        const { first } = this.#objects.get(receiver);
+        const handle = first || receiver;
+        if (this.#objects.has(handle)) this.#onTexture?.(handle, this.texture(handle) ?? {});
     }
 
     #blt(esp) {
@@ -288,7 +295,7 @@ export class DirectDrawSurfaces {
             || !source.format.every((value, i) => value === destination.format[i])) return E_NOTIMPL;
         new Uint8Array(this.#view.buffer).copyWithin(destination.pixels, source.pixels, source.pixels + source.size);
         destination.revision++;
-        this.#onTexture?.(receiver, this.texture(receiver));
+        this.#changed(receiver);
         return S_OK;
     }
 
@@ -330,7 +337,7 @@ export class DirectDrawSurfaces {
         if (!texture.locked) return DDERR_NOTLOCKED;
         texture.locked = false;
         texture.revision++;
-        this.#onTexture?.(receiver, this.texture(receiver));
+        this.#changed(receiver);
         return S_OK;
     }
 

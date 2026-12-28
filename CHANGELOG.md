@@ -3,6 +3,9 @@
 ## Unreleased
 
 - The car no longer jumps to and fro in front of the camera while driving. The original did this too whenever pictures took unequal time.
+- Driving stays smooth however long the game has been running. The game's clocks got coarser with time: after two hours the car visibly jumped.
+- Surfaces close to each other no longer flicker through each other with MSAA, a render scale other than 1× or in the mirror: the depth is now 24 bits everywhere.
+- Distant roads and walls no longer shimmer. The game had mipmaps but turned them off; they are on now, with 16× anisotropic filtering (not in WebKit: Safari and browsers on iPhone and iPad).
 
 ## 1.0.0
 

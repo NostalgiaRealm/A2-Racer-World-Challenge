@@ -4,7 +4,7 @@
  "imageSha256": "5bd169ec3b450423b6dde188ca484b59e3f7c425586bbcef19980806f0b72a0b",
  "imageBase": 4194304,
  "imageEnd": 6760040,
- "wasmSha256": "0c48496221b1862e554c686127ee0f6611f00dbdce8a308f77fe078c6b25a63a",
+ "wasmSha256": "518e4d08b56ba3dd9296fc72b341fda9cd581a74e8514c2bd58fb08953815db6",
  "layout": {
   "TIB_BASE": 4128768,
   "STACK_LOW": 1048576,

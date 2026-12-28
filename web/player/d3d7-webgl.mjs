@@ -1,4 +1,4 @@
-import { createSceneTarget } from './scene-target.mjs';
+import { createSceneTarget, depthFormat } from './scene-target.mjs';
 import { snapshotFloats } from './direct3d7.mjs';
 
 // Direct3D 7's matrices are row-major, with positions multiplied on the left.
@@ -214,6 +214,10 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: true, preserveDrawingBuffer: true });
     if (!gl) throw new Error('This game needs WebGL 2');
     const scene = program(gl, VERTEX, FRAGMENT);
+    // Not in WebKit (Safari, and every browser on an iPhone or iPad): it can report 16 times and then need seconds for a picture.
+    const webkit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\//.test(navigator.userAgent);
+    const slanted = webkit ? null : gl.getExtension('EXT_texture_filter_anisotropic');
+    const steepest = slanted ? Math.min(16, gl.getParameter(slanted.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 1;
     const video = program(gl, VIDEO_VERTEX, VIDEO_FRAGMENT);
     const target = createSceneTarget(gl);
     let sceneOpen = false, drawingNative = false;
@@ -225,7 +229,7 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         gl.ONE_MINUS_SRC_ALPHA, gl.DST_ALPHA, gl.ONE_MINUS_DST_ALPHA, gl.DST_COLOR, gl.ONE_MINUS_DST_COLOR, gl.SRC_ALPHA_SATURATE];
     const wrap = [null, gl.REPEAT, gl.MIRRORED_REPEAT, gl.CLAMP_TO_EDGE];
     const stats = { frames: 0, scenes: 0, draws: 0, movieFrames: 0, uploads: 0, width: 0, height: 0, samples: 0,
-        raceFrames: 0, race: false, lastDraws: 0, hud: false, menu: false,
+        raceFrames: 0, race: false, anisotropy: steepest, lastDraws: 0, hud: false, menu: false,
         vertexUploads: 0, indexUploads: 0, buffers: 0 };
     const white = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, white);
@@ -349,12 +353,19 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         if (!source) throw new Error('Invalid original texture ' + handle.toString(16));
         if (cached.revision === source.revision) return cached;
         cached.revision = source.revision;
-        if (source.format[4] === 0xf800 && source.pitch === source.width * 2) {
-            const data = new Uint16Array(source.bytes.buffer, source.bytes.byteOffset, source.bytes.length / 2);
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, source.width, source.height, 0, gl.RGB, gl.UNSIGNED_SHORT_5_6_5, data);
-        } else {
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, source.width, source.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, convert(source));
+        // The game fills every level of a mipmap itself.
+        let level = 0;
+        for (let image = source; image; level++) {
+            if (image.format[4] === 0xf800 && image.pitch === image.width * 2) {
+                const data = new Uint16Array(image.bytes.buffer, image.bytes.byteOffset, image.bytes.length / 2);
+                gl.texImage2D(gl.TEXTURE_2D, level, gl.RGB, image.width, image.height, 0, gl.RGB, gl.UNSIGNED_SHORT_5_6_5, data);
+            } else {
+                gl.texImage2D(gl.TEXTURE_2D, level, gl.RGBA, image.width, image.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, convert(image));
+            }
+            image = image.levels > 1 ? getTexture(image.attached) : null;
         }
+        cached.levels = level;
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, level - 1);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         cached.sampler = -1;
         stats.uploads++;
@@ -383,7 +394,7 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
             gl.bindRenderbuffer(gl.RENDERBUFFER, entry.depth);
-            gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, width, height);
+            gl.renderbufferStorage(gl.RENDERBUFFER, depthFormat(gl), width, height);
             gl.bindFramebuffer(gl.FRAMEBUFFER, entry.framebuffer);
             gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, entry.texture, 0);
             gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, entry.depth);
@@ -616,11 +627,15 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         if (texture) {
             const s = stage.get(13) ?? stage.get(12) ?? 1, t = stage.get(14) ?? stage.get(12) ?? 1;
             const min = stage.get(17) === 1, mag = stage.get(16) === 1;
-            const sampler = s | (t << 4) | (min << 8) | (mag << 9);
+            const mipmap = texture.levels > 1 && (offscreen || device.camera === 'world'); // not the menus and the display
+            const sampler = s | (t << 4) | (min << 8) | (mag << 9) | (mipmap << 10);
             if (texture.sampler !== sampler) {
                 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap[s] ?? gl.REPEAT);
                 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap[t] ?? gl.REPEAT);
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min ? gl.NEAREST : gl.LINEAR);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER,
+                    mipmap ? min ? gl.NEAREST_MIPMAP_LINEAR : gl.LINEAR_MIPMAP_LINEAR : min ? gl.NEAREST : gl.LINEAR);
+                // Keeps the road sharp, which is seen from the side.
+                if (slanted) gl.texParameterf(gl.TEXTURE_2D, slanted.TEXTURE_MAX_ANISOTROPY_EXT, mipmap && !min ? steepest : 1);
                 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, mag ? gl.NEAREST : gl.LINEAR);
                 texture.sampler = sampler;
             }

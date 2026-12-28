@@ -41,6 +41,7 @@ PATCHES = [
     # A turn of no length at all may not reach the physics: it divides by it, and the collision search then never ends.
     (0x43051D, 'd81d54936000', 'd81db0826000', 'physics took at least 1/200 s per turn, so faster screens sped the game up: now 1/1000 s'),
     (0x43052A, 'c74424100ad7a33b', 'c74424106f12833a', 'the same 1/1000 s'),
+    (0x501C0E, 'c605008e650000', 'c605008e650001', 'the game read MipMapByDefault=1 in WR.ini and still turned mipmaps off, so far textures shimmered'),
 ]
 
 # Unnamed collision meshes are keyed by "%p" of their geometry. The allocator can
@@ -69,7 +70,24 @@ CHOSEN_PRESET, PRESETS = 0x4122AB, 0xF0050
 # time / (time + 1/rate - 1/60): the original's at 60 pictures per second, and at a steady speed the car
 # keeps its distance whatever the time of a picture is.
 CAMERA_WEIGHTS = {0x408C81: R.L_EBP, 0x408E4A: R.L_ESI, 0x4092E0: R.L_ESI, 0x4094FF: R.L_ESI}
-CAMERA_TIME, F64_MAX = 0x7C, 0xA5
+CAMERA_TIME, F64_MAX, F32_EQ = 0x7C, 0xA5, 0x5B
+# The clocks keep their times as 32-bit numbers, which get coarser the longer the program runs: 0.12 ms after half an
+# hour, 0.5 ms after two hours, 2 ms after six. A step is the difference of two of them, so every step, and every
+# movement in the race, got that much too long or too short, and the car jumped. Three clocks are concerned:
+# the main timer (0x45B9C0), the clock of a race (0x49A560), and the slower running time at speed (0x479D40), which
+# writes both its starting times anew whenever the car's speed changes its rate (0x479D70, 0x479E20), so in every turn.
+# For each of these fields (offset from the clock in ESI) the exact number is kept as well, at EXACT_TIMES: 64 places for
+# each field, chosen by the clock's address, since several clocks run at once. Just before a field is subtracted (-1)
+# or added (1), what its rounding took off is put into ST0. That only happens where the field still is the rounded exact
+# number, so two clocks in one place cannot be mixed up.
+EXACT_TIMES, EXACT_CLOCKS = 0xF1000, 64
+CLOCK_FIELDS = (  # Offset, instructions that store ST0 in it, instructions that use it.
+    (0x50, (0x45B9D1, 0x45BA00), {0x45B9E6: -1}),
+    (0x20, (0x49A576, 0x49A58E, 0x49A5B5), {0x49A588: -1}),
+    (0x30, (0x49A5BB,), {0x49A583: -1, 0x49A5B8: 1}),
+    (0x0C, (0x479D57, 0x479DDD, 0x479DF0, 0x479EB2, 0x479EC5), {0x479D63: 1, 0x479DED: 1, 0x479EC2: 1}),
+    (0x10, (0x479D5A, 0x479DE0, 0x479DF5, 0x479EB5, 0x479ECA), {0x479D5D: -1, 0x479DE3: -1, 0x479EB8: -1}),
+)
 
 # Qhull leaves flat input through longjmp. See web/recompiled/guest-continuations.mjs.
 QHULL_GUARD, QHULL_RESUME, QHULL_BUFFER = 0x5DBC50, 0x5DBCE6, 0x6595C4
@@ -334,6 +352,22 @@ def link(executable, inventory, trace=()):
                 c.get(CAMERA_WEIGHTS[i.addr]); c.mem(W.F32_LOAD, CAMERA_TIME); c.op(W.F64_PROMOTE_F32); c.f64(1e-9); c.op(W.F64_ADD)
                 c.op(W.F64_DIV, W.F64_SUB); c.f64(0); c.op(F64_MAX)
                 c.op(W.F64_ADD, W.F64_DIV); c.set(weight)
+            for number, (offset, stores, uses) in enumerate(CLOCK_FIELDS):
+                top, places = R.L_F0 + self.d - 1, EXACT_TIMES + 8 * EXACT_CLOCKS * number
+
+                def place():
+                    c.get(R.L_ESI); c.i32(1); c.op(W.I32_SHL); c.i32(8 * (EXACT_CLOCKS - 1)); c.op(W.I32_AND)
+
+                def field():
+                    c.get(R.L_ESI); c.mem(W.F32_LOAD, offset)
+                if i.addr in stores:
+                    place(); c.get(top); c.mem(W.F64_STORE, places)
+                if i.addr in uses:
+                    c.get(top)
+                    place(); c.mem(W.F64_LOAD, places); field(); c.op(W.F64_PROMOTE_F32, W.F64_SUB); c.f64(uses[i.addr]); c.op(W.F64_MUL)
+                    c.f64(0)
+                    place(); c.mem(W.F64_LOAD, places); c.op(W.F32_DEMOTE_F64); field(); c.op(F32_EQ)
+                    c.op(W.SELECT, W.F64_ADD); c.set(top)
             if i.addr == DRIVER_UPDATE:
                 c.i32(DRIVERS + 4); c.i32(DRIVERS); c.mem(W.I32_LOAD); c.mem(W.I32_STORE)
                 c.i32(DRIVERS); c.get(R.L_ECX); c.mem(W.I32_STORE)
@@ -433,7 +467,7 @@ def link(executable, inventory, trace=()):
         require(module.add_func(context.type0, R.LOCALS_DECL, body, function.name) == indices[address], 'Index changed')
         table.append(context.func_idx[address])
     require(len(table) <= 0x10000, 'Procedure table exceeds the 16 bit map')
-    for address in (START, PUMP, QHULL_GUARD, QHULL_RESUME, LONGJMP, MESH_KEY, CULL_WIDEN & ~0xF, DRIVER_UPDATE, 0x408840, 0x408DA0, 0x4090C0, 0x53BC70, 0x412250, COLLISION_RESPONSE):
+    for address in (START, PUMP, QHULL_GUARD, QHULL_RESUME, LONGJMP, MESH_KEY, CULL_WIDEN & ~0xF, DRIVER_UPDATE, 0x45B9C0, 0x49A560, 0x479D40, 0x479D70, 0x479E20, 0x408840, 0x408DA0, 0x4090C0, 0x53BC70, 0x412250, COLLISION_RESPONSE):
         require(address in indices and address not in unsupported,
                 f'{address:#x} must compile: {unsupported.get(address)}')
     module.table_size = len(table)

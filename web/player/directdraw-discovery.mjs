@@ -93,7 +93,7 @@ export class DirectDrawDiscovery {
             // NetImmerse checks these before it chooses the alpha and filtering paths.
             this.#put(descriptor + 0x58, 0x4008); // Gouraud color and blended alpha.
             this.#put(descriptor + 0x5c, 5); // Perspective-correct textures with alpha.
-            this.#put(descriptor + 0x60, 0x03000303); // Point and linear min/mag.
+            this.#put(descriptor + 0x60, 0x0303033f); // Point and linear, also between mipmaps: without these the game makes none.
             this.#put(descriptor + 0x64, 0x0b); // Decal, modulate and modulate alpha.
             this.#put(descriptor + 0x68, 7); // Wrap, mirror and clamp.
             this.#put(descriptor + 0x78, 0x400); // DDBD_16 depth

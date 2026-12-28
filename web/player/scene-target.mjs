@@ -1,6 +1,12 @@
 const SAMPLE_COUNTS = [8, 4, 2, 0];
 const DEPTH_ONE = new Float32Array([1]);
 
+/**
+ * The game sees from 1 to 6000 units. 16 bits of depth cannot keep surfaces apart that are 15 units from
+ * each other at 1000 units, and they flicker. Every WebGL 2 has 24 bits, with and without samples.
+ */
+export const DEPTH_BITS = 24, depthFormat = gl => gl.DEPTH_COMPONENT24;
+
 // Bound scene attachments to 256 MiB in addition to the native drawing buffer.
 // Allow 4 bytes each for color and padded depth, plus a resolved RGBA8 copy for MSAA.
 // This accommodates an Auto 1600 × 720 canvas at 5× without oversizing lower-end devices.
@@ -44,13 +50,13 @@ export function createSceneTarget(gl) {
         const maximum = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_TEXTURE_SIZE));
         const viewport = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
         const color = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA8, gl.SAMPLES);
-        const depth = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, gl.SAMPLES);
+        const depth = gl.getInternalformatParameter(gl.RENDERBUFFER, depthFormat(gl), gl.SAMPLES);
         const defaultSamples = gl.getParameter(gl.SAMPLES);
-        const hasDepth = gl.getContextAttributes()?.depth ?? false;
+        const hasDepth = gl.getContextAttributes()?.depth ?? false, nativeBits = gl.getParameter(gl.DEPTH_BITS);
         if (!countError('limits query') || !viewport || gl.isContextLost()) return null;
         return { width: Math.min(maximum, viewport[0]), height: Math.min(maximum, viewport[1]),
             counts: SAMPLE_COUNTS.filter(count => !count || (color?.includes(count) && depth?.includes(count))),
-            defaultSamples, hasDepth };
+            defaultSamples, hasDepth, nativeBits };
     }
 
     function release(resources) {
@@ -88,7 +94,7 @@ export function createSceneTarget(gl) {
             resources.framebuffers.push(buffer);
             gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
             if (!attach(gl.COLOR_ATTACHMENT0, gl.RGBA8, count)
-                || (withDepth && !attach(gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT16, count))) return null;
+                || (withDepth && !attach(gl.DEPTH_ATTACHMENT, depthFormat(gl), count))) return null;
             const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
             return countError('framebuffer validation') && status === gl.FRAMEBUFFER_COMPLETE ? buffer : null;
         }
@@ -117,7 +123,8 @@ export function createSceneTarget(gl) {
         let next = null;
         let failed = false;
         // WebGL2 cannot blit into a multisampled drawing buffer.
-        if (!limits.defaultSamples && (count || width !== nativeWidth || height !== nativeHeight)) {
+        // The browser chooses the depth of the drawing buffer itself. With less than 24 bits, draw beside it.
+        if (!limits.defaultSamples && (count || limits.nativeBits < DEPTH_BITS || width !== nativeWidth || height !== nativeHeight)) {
             if (target?.width === width && target.height === height && target.samples === count) {
                 next = target;
             } else {
@@ -136,6 +143,7 @@ export function createSceneTarget(gl) {
         stats.width = next?.width ?? nativeWidth;
         stats.height = next?.height ?? nativeHeight;
         stats.samples = next?.samples ?? limits.defaultSamples;
+        stats.depthBits = next ? DEPTH_BITS : limits.nativeBits;
         const exactSize = stats.width === requestedWidth && stats.height === requestedHeight;
         stats.effectiveScale = exactSize ? scale : stats.height / baseHeight;
         stats.fallback = failed ? 'allocation' : !exactSize || stats.samples !== samples ? 'limit' : '';

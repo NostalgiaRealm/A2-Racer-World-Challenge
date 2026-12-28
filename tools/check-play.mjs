@@ -31,7 +31,9 @@ async function press(page, ...keys) { for (const key of keys) { await page.keybo
 
 let page = await open();
 const first = await save(page);
-await press(page, 'Enter', 'ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'Enter', 'ArrowLeft', 'ArrowLeft', 'Enter');
+await press(page, 'Enter');
+await page.waitForTimeout(2000); // The menu is still loading: it takes no keys yet.
+await press(page, 'ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'Enter', 'ArrowLeft', 'ArrowLeft', 'Enter');
 await page.waitForTimeout(1500);
 const changed = await save(page);
 if (changed === first) problems.push('the changed option was not saved');

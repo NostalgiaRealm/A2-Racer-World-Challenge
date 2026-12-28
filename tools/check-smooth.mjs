@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // The car may not jump to and fro in the picture: a race with steering in which every tenth picture is held up.
 // Compares the car's place as the camera sees it with the pictures before and after.
-//   node tools/check-smooth.mjs URL [chromium|firefox|webkit]
+// With HOURS the game's clock is moved forward first, since a clock can get coarser the longer the game runs.
+//   node tools/check-smooth.mjs URL [chromium|firefox|webkit] [HOURS]
 import * as playwright from 'playwright';
 
-const [url, engine = 'chromium'] = process.argv.slice(2), errors = [];
+const [url, engine = 'chromium', hours = 0] = process.argv.slice(2), errors = [];
 const browser = await playwright[engine].launch({ args: engine === 'chromium' ? ['--use-angle=vulkan', '--enable-features=Vulkan,DefaultANGLEVulkan,VulkanFromANGLE', '--ignore-gpu-blocklist'] : [] });
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 page.on('pageerror', error => errors.push(error.message));
@@ -15,6 +16,7 @@ await page.waitForFunction(() => report.renderer?.stats.scenes > 30, null, { tim
 await page.waitForTimeout(3500);
 for (let i = 0; i < 6; i++) { await page.keyboard.press('Enter', { delay: 90 }); await page.waitForTimeout(1300); }
 await page.waitForFunction(() => report.renderer.stats.race && report.renderer.stats.hud, null, { timeout: 60000 });
+await page.evaluate(hours => { const { view } = report.game.machine, SECONDS = 0x6583a8; view.setFloat64(SECONDS, view.getFloat64(SECONDS, true) + hours * 3600, true); }, +hours);
 await page.waitForTimeout(5500);
 await page.keyboard.down('ArrowUp');
 const watching = page.evaluate(async () => {
@@ -45,7 +47,7 @@ for (let i = 2; i < rows.length - 1; i++) {
     steps.push(b.step * 1000);
 }
 const at = (list, part) => list.toSorted((a, b) => a - b)[Math.floor(list.length * part)] ?? NaN;
-const result = { pictures: jumps.length, jump: { middle: +at(jumps, 0.5).toFixed(2), ninety: +at(jumps, 0.9).toFixed(2) }, step: [0.02, 0.5, 0.98].map(part => +at(steps, part).toFixed(1)) };
+const result = { hours: +hours, pictures: jumps.length, jump: { middle: +at(jumps, 0.5).toFixed(2), ninety: +at(jumps, 0.9).toFixed(2) }, step: [0.02, 0.5, 0.98].map(part => +at(steps, part).toFixed(1)) };
 if (jumps.length < 100) errors.push('too few fast pictures to judge');
 if (result.jump.ninety > 2.5) errors.push('the car jumps in the picture');
 console.log(errors.length ? 'FAIL' : 'PASS', engine, JSON.stringify(result), errors.join('; '));

@@ -42,7 +42,8 @@ Run them through `/home/rick/Documents/Work/Ports/references/quiet-audio/quiet-a
 |---|---|
 | `node tools/check-play.mjs URL FOLDER [chromium, firefox or webkit] [WxH] [edition] [cars] [msaa] [scale]` | An option kept after reopening, a race, no flicker, no errors. Run it in all three browsers |
 | `node tools/check-tracks.mjs URL FOLDER [first] [last]` | All 17 tracks, spread over the editions and both car sets |
-| `node tools/check-smooth.mjs URL [browser]`, `node tools/check-clock.mjs` | The car does not jump to and fro in the picture; the time of a turn is even. After every change to the clock or the camera |
+| `node tools/check-smooth.mjs URL [browser] [HOURS]`, `node tools/check-clock.mjs` | The car does not jump to and fro in the picture, also after HOURS of running (use 6); the time of a turn is even. After every change to the clock or the camera |
+| `node tools/check-depth.mjs URL [browser] [msaa] [scale]` | At least 24 bits of depth in every buffer, no surface showing through another, mipmaps, and 16× anisotropic filtering except in WebKit. After every rendering change |
 | `node tools/check-downloads.mjs none, end, drop or busy [browser]` | Files that end early or are refused are asked for again; counts the requests |
 | `node tools/check-pad.mjs URL [browser]` | From the choice screen into a race with only a (simulated) controller; vibration; the overlay switch |
 | `node tools/check-android.mjs URL FOLDER` | Real touches in Android Chrome |
