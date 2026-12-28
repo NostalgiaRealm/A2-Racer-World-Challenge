@@ -59,6 +59,7 @@ if __name__ == '__main__':
     parser.add_argument('files', nargs='+', type=Path)
     parser.add_argument('--out', type=Path, required=True)
     options = parser.parse_args()
+    options.out.mkdir(parents=True, exist_ok=True)
     for path in options.files:
         for number, found in enumerate(pictures(path.read_bytes())):
             target = options.out / f'{path.stem}-{number}.png'
