@@ -6,7 +6,7 @@ One port of the street racing game Davilex released in 2003 and 2004 under four 
 
 **Play it: <https://games.nostalgiarealm.com/a2racerworldchallenge/>**
 
-[Changelog](CHANGELOG.md), [release notes](docs/releases/1.0.0.md). Downloads: [GitHub](https://github.com/NostalgiaRealm/A2-Racer-World-Challenge/releases/latest), [GitLab](https://gitlab.com/Nostalgia_Realm/A2-Racer-World-Challenge/-/releases).
+[Changelog](CHANGELOG.md), [release notes](docs/releases/1.0.1.md). Downloads: [GitHub](https://github.com/NostalgiaRealm/A2-Racer-World-Challenge/releases/latest), [GitLab](https://gitlab.com/Nostalgia_Realm/A2-Racer-World-Challenge/-/releases).
 
 ## Which game do you want to play?
 

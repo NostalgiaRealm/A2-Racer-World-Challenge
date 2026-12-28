@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1
 
 - The car no longer jumps to and fro in front of the camera while driving. The original did this too whenever pictures took unequal time.
 - Driving stays smooth however long the game has been running. The game's clocks got coarser with time: after two hours the car visibly jumped.

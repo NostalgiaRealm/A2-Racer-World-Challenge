@@ -1,6 +1,6 @@
 {
   "name": "world-challenge-port",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Browser and desktop port of A2 Racer, Autobahn Raser, London Racer and Paris-Marseille Racing - World Challenge (Davilex, 2003): the original program recompiled to WebAssembly",
