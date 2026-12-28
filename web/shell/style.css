@@ -8,7 +8,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #choice{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--blue);overflow:auto;z-index:20}
 #choice header,#choice footer{background:#fff;color:#000;flex:none;padding:0 calc(var(--r) + 16px) 0 calc(var(--l) + 16px)}
 #choice header{position:relative;z-index:1;min-height:calc(var(--t) + 56px);display:flex;align-items:flex-end}
-#choice h1{font:400 clamp(26px,6vmin,46px)/1 var(--fat);text-transform:uppercase;letter-spacing:.01em;margin:0 130px -.22em 0;text-shadow:-2px -2px #fff,2px -2px #fff,-2px 2px #fff,2px 2px #fff,0 3px #fff,3px 0 #fff,-3px 0 #fff}
+#choice h1{font:400 clamp(18px,min(6vmin,5.4vw),46px)/1 var(--fat);text-transform:uppercase;white-space:nowrap;letter-spacing:.01em;margin:0 130px -.22em 0;text-shadow:-2px -2px #fff,2px -2px #fff,-2px 2px #fff,2px 2px #fff,0 3px #fff,3px 0 #fff,-3px 0 #fff}
 #choice main{flex:1 0 auto;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:clamp(10px,2vmin,22px);padding:26px calc(var(--r) + 16px) 18px calc(var(--l) + 16px);background:url(../art/background.webp) left center/auto 100% no-repeat var(--blue);background-blend-mode:multiply}
 .edition{width:clamp(150px,min(28vw,42vh),340px);background:#fff;color:#000;border:0;border-radius:14px;padding:12px 10px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 var(--dark)}
 .edition img{width:100%;height:auto;display:block}
@@ -48,6 +48,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #race-buttons{position:absolute;right:calc(var(--r) + 12px);bottom:max(calc(var(--b) + 14px),36vh);display:grid;grid-template-columns:repeat(2,84px);gap:6px}
 #controls #race-buttons button{padding:0 2px;font-size:14px;height:48px}
 #race-buttons [data-press=nitro],#race-buttons [data-press=handbrake]{order:1}
+@media (orientation:landscape) and (max-height:400px){#race-buttons{grid-template-columns:repeat(3,80px)}#controls #race-buttons button{height:44px}}
 @media (orientation:portrait){#race-buttons{bottom:calc(var(--b) + 14px);grid-template-columns:repeat(2,min(84px,22vw));gap:8px}#controls #race-buttons button{height:58px}}
 #menu-buttons>div{position:absolute;bottom:calc(var(--b) + 12px)}
 #arrows{left:calc(var(--l) + 12px);display:grid;grid-template:repeat(3,48px)/repeat(3,48px);gap:2px}

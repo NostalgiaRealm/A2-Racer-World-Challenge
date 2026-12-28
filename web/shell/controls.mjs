@@ -27,6 +27,9 @@ export class GameControls {
     #pressed = new Set();
     #held = new Set();
     #typing = [];
+    #driving = false;
+    /** Buttons that were down when a menu opened or closed: they count again once let go. */
+    #stale = new Set();
 
     constructor(game, link) {
         this.#input = game.input;
@@ -60,6 +63,14 @@ export class GameControls {
 
     /** Before every turn of the game. */
     update({ driving, wheel, pads, seconds, vibrate }) {
+        if (driving !== this.#driving) {
+            this.#driving = driving;
+            for (const { pad, held } of pads) for (const name in held) if (held[name] && (!driving || ['start', 'back', 'b'].includes(name))) this.#stale.add(pad.index + name);
+        }
+        for (const { pad, held } of pads) for (const name in held) {
+            const id = pad.index + name;
+            if (!held[name]) this.#stale.delete(id); else if (this.#stale.has(id)) held[name] = false;
+        }
         const pressed = new Set(), effects = this.#vibration.read(seconds);
         if (driving) {
             const players = this.#vibration.drivers.length === 2 ? 2 : 1;

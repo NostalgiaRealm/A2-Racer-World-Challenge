@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Starts a quick race on every track with the game's own unlock code and drives a few seconds.
+// 0 to 16 are the tracks, 17 to 33 the same ones in the other direction.
 //   node tools/check-tracks.mjs URL FOLDER [first [last]]   pictures go to FOLDER
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
@@ -25,7 +26,8 @@ await Promise.all(Array.from({ length: 4 }, async () => {
         await tap('Enter');
         for (const key of '126656') await tap('F' + key, 80);
         await tap('ArrowRight', 400); await tap('ArrowRight', 400); await tap('Enter');
-        for (let n = 0; n < track; n++) await tap('ArrowRight', 250);
+        for (let n = 0; n < track % 17; n++) await tap('ArrowRight', 250);
+        if (track > 16) for (const key of ['ArrowDown', 'ArrowDown', 'ArrowRight']) await tap(key, 400);
         for (let n = 0; n < 3; n++) await tap('Enter', 1300);
         await page.waitForFunction(() => report.renderer.stats.race && report.renderer.stats.hud || report.errors.length, null, { timeout: 40000 }).catch(() => {});
         await page.keyboard.down('ArrowUp');

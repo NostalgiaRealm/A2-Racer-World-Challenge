@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Visible Windows startup under Wine (shared rule wine-startup.md) for the NSIS installer, the only
 # Windows download. Fresh prefix, isolated virtual display; timed desktop screenshots before any
-# input, on a cold start and after a restart; then a new player, a race start with keys and sound over
-# CDP (tools/check-wine-play.mjs), a player's exit (window closed), a relaunch and a save check.
+# input, on a cold start and after a restart; then a changed option and a race over CDP
+# (tools/check-desktop-play.mjs), a player's exit (window closed), a relaunch and a check of the save.
 #   tools/check-wine.sh RELEASE_DIR OUT_DIR [VERSION]
 # Run it through quiet-audio, which also silences wine on the host. No menu entries or file types are made there.
 # Needs: wine, Xvfb, ImageMagick import, node with playwright.
@@ -47,7 +47,7 @@ play_case() { # name prefix exe mode
   local name=$1 prefix=$2 exe=$3 mode=$4
   log "== $name ($mode, --remote-debugging-port)"
   ( W "$prefix" wine "$exe" --remote-debugging-port=${WC_PORT:-9251} >"$out/$name.stdout" 2>&1 & )
-  timeout 600 node "$here/check-wine-play.mjs" ${WC_PORT:-9251} "$mode" "$out/$name.png" 2>&1 | tee -a "$out/wine.log" || log "   $name: FAILED"
+  timeout 600 node "$here/check-desktop-play.mjs" ${WC_PORT:-9251} "$mode" "$out/$name.png" 2>&1 | tee -a "$out/wine.log" || log "   $name: FAILED"
 }
 stop_prefix() { W "$1" wineserver -k 2>/dev/null || true; sleep 3; }
 
@@ -56,7 +56,7 @@ W "$p" wine wineboot -i >/dev/null 2>&1 || true
 t=$(date +%s); W "$p" wine "$setup" /S >"$out/setup.stdout" 2>&1 || true
 W "$p" wineserver -w 2>/dev/null || true
 log "installer (/S, per user) finished in $(( $(date +%s) - t )) s"
-inst=$(find "$p/drive_c" -iname 'a2racer.exe' -path '*Programs*' | head -1)
+inst=$(find "$p/drive_c" -iname 'worldchallenge.exe' -path '*Programs*' | head -1)
 log "installed: ${inst:-NOT FOUND}"
 [ -n "$inst" ] || exit 1
 log "installed exe: $(sha256sum "$inst" | cut -d' ' -f1)"

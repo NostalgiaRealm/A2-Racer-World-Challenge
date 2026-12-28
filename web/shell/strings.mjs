@@ -53,14 +53,15 @@ const TEXT = {
     dev: ['Hulpmiddelen van de makers en ongebruikt materiaal', 'Entwicklerwerkzeuge und unveröffentlichte Inhalte', 'Outils de développement et contenu inédit', 'Developer tools and unreleased content', 'Инструменты разработчиков и неизданное'],
     devOn: ['Tonen', 'Anzeigen', 'Afficher', 'Show', 'Показать'],
     devCheats: [
-        'De negen cheats die in het spel zitten. In een menu van het spel, of tijdens pauze, tikt deze knop de toetsen van de cheat in.',
-        'Die neun Cheats des Spiels. In einem Menü des Spiels oder in der Pause gibt dieser Knopf die Tasten des Cheats ein.',
-        'Les neuf codes cachés dans le jeu. Dans un menu du jeu, ou en pause, ce bouton tape les touches du code.',
-        'The nine cheats inside the game. In a menu of the game, or while paused, this button types the keys of the cheat.',
-        'Девять кодов, спрятанных в игре. В меню игры или на паузе эта кнопка вводит клавиши кода.',
+        'De negen cheats die in het spel zitten. In een menu van het spel, of tijdens pauze, tikt deze knop de toetsen van de cheat in. Je voortgang van vóór de eerste cheat wordt bewaard.',
+        'Die neun Cheats des Spiels. In einem Menü des Spiels oder in der Pause gibt dieser Knopf die Tasten des Cheats ein. Dein Spielstand vor dem ersten Cheat wird aufbewahrt.',
+        'Les neuf codes cachés dans le jeu. Dans un menu du jeu, ou en pause, ce bouton tape les touches du code. Votre progression d’avant le premier code est conservée.',
+        'The nine cheats inside the game. In a menu of the game, or while paused, this button types the keys of the cheat. Your progress from before the first cheat is kept.',
+        'Девять кодов, спрятанных в игре. В меню игры или на паузе эта кнопка вводит клавиши кода. Прогресс до первого кода сохраняется.',
     ],
     devCheat: ['Cheat intikken', 'Cheat eingeben', 'Taper le code', 'Type the cheat', 'Ввести код'],
-    devRace: ['Meteen een race starten (startstand van de makers)', 'Sofort ein Rennen starten (Startmodus der Entwickler)', 'Lancer tout de suite une course (mode des développeurs)', 'Start straight into a race (the developers’ boot mode)', 'Сразу начать гонку (режим разработчиков)'],
+    devRestore: ['Voortgang van vóór de cheats terugzetten', 'Spielstand vor den Cheats wiederherstellen', 'Rétablir la progression d’avant les codes', 'Put back my progress from before the cheats', 'Вернуть прогресс до кодов'],
+    devRace: ['Winkeldemo: het spel rijdt zelf', 'Vorführung für Läden: Das Spiel fährt selbst', 'Démonstration pour magasins : le jeu roule tout seul', 'Shop demo: the game drives itself', 'Демонстрация для магазинов: игра едет сама'],
 };
 
 export const LANGUAGES = ['nl', 'de', 'fr', 'en', 'ru'];

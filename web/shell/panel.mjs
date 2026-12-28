@@ -60,7 +60,8 @@ export class SettingsPanel {
                 <p class="hint">${t('devCheats')}</p>
                 <select id="set-cheat" aria-label="Cheat">${Object.entries(CHEATS).map(([name, keys]) => `<option value="${keys}">${name}</option>`).join('')}</select>
                 <button type="button" data-do="cheat">${t('devCheat')}</button>
-                <button type="button" data-do="race">${t('devRace')}</button>
+                <button type="button" data-do="restore" hidden>${t('devRestore')}</button>
+                <button type="button" data-do="demo">${t('devRace')}</button>
                 <p id="set-info"></p>
             </div>
             <p><a href="licenses.html" target="_blank" rel="noopener">${t('licenses')}</a></p>
@@ -90,6 +91,7 @@ export class SettingsPanel {
         this.#find('dev').hidden = !settings.get('developer');
         this.#root.querySelector('[data-do=other]').hidden = !this.#actions.playing();
         for (const button of this.#root.querySelectorAll('#set-dev button')) button.disabled = !this.#actions.playing();
+        this.#actions.backedUp().then(there => { this.#root.querySelector('[data-do=restore]').hidden = !there; });
         const picture = this.#actions.picture();
         if (!picture) return;
         for (const option of this.#find('msaa').options) {

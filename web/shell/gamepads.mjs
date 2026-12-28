@@ -21,7 +21,7 @@ export class Gamepads {
             Object.assign(held, { stickUp: y < -0.5, stickDown: y > 0.5, stickLeft: x < -0.5, stickRight: x > 0.5 });
             for (const name in held) hit[name] = Boolean(was) && held[name] && !was[name];
             if (held.l3 && held.r3 && was && !(was.l3 && was.r3)) this.onBothSticks?.();
-            this.#was.set(pad.index, held);
+            this.#was.set(pad.index, { ...held });
             return { pad, held, hit, x, y, used: x !== 0 || y !== 0 || Object.values(held).includes(true) };
         });
     }

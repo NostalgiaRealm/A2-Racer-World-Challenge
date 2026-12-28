@@ -1,4 +1,5 @@
 import { play } from '../player/player.mjs';
+import { backUpSave, hasBackUp, restoreBackUp } from '../player/profile.mjs';
 import { EDITIONS } from '../player/editions.mjs';
 import { Downloads } from '../player/downloads.mjs';
 import { ART } from './art.mjs';
@@ -76,7 +77,7 @@ async function start(edition, options = {}) {
     show(t('loading'), 0);
     try {
         session = await play({
-            canvas, edition, cars: settings.get('cars'), ini: options.ini, downloads, onProgress, onError, report,
+            canvas, edition, cars: settings.get('cars'), ini: options.ini, keep: options.keep, downloads, onProgress, onError, report,
             onExit: () => location.reload(),
             bindInput(game, link) {
                 controls = new GameControls(game, link);
@@ -105,7 +106,7 @@ async function start(edition, options = {}) {
 /** In a race, not in one of its menus. */
 function driving() {
     const stats = report.renderer?.stats;
-    return Boolean(stats?.race && stats.hud && !stats.paused);
+    return Boolean(stats?.race && stats.hud && !stats.menu); // the pause menu stands over the race
 }
 
 const inMovie = () => Boolean(report.game?.movies?.active);
@@ -153,12 +154,20 @@ const panel = new SettingsPanel($('settings'), {
         if (!open) (choice.isOpen ? $('choice').querySelector('button') : canvas).focus();
     },
     other: () => location.reload(),
-    cheat(keys) {
+    async cheat(keys) {
+        await backUpSave(settings.get('edition'), report.files).catch(onError);
         panel.close();
         controls?.type([...keys].map(key => 'F' + key));
     },
-    race() {
-        sessionStorage.setItem('world-challenge.boot', JSON.stringify({ edition: settings.get('edition'), ini: [['Boot', 'Menu Mode', 2]] }));
+    backedUp: () => hasBackUp(settings.get('edition')),
+    async restore() {
+        session.pause(true);
+        await restoreBackUp(settings.get('edition'));
+        location.reload();
+    },
+    // The shop demo. Without DisableIntro it asks for Intro.avi, a film no disc has.
+    demo() {
+        sessionStorage.setItem('world-challenge.boot', JSON.stringify({ edition: settings.get('edition'), keep: false, ini: [['Boot', 'Menu Mode', 2], ['General', 'DisableIntro', 1]] }));
         location.reload();
     },
 });
@@ -245,7 +254,7 @@ label();
 watch();
 globalThis.started = true;
 
-// The developers' boot mode restarts the game with another line in WR.ini.
+// The shop demo restarts the game with other lines in WR.ini.
 const boot = JSON.parse(sessionStorage.getItem('world-challenge.boot') ?? 'null');
 sessionStorage.removeItem('world-challenge.boot');
 if (boot) start(EDITIONS.find(({ id }) => id === boot.edition), boot);

@@ -225,7 +225,7 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         gl.ONE_MINUS_SRC_ALPHA, gl.DST_ALPHA, gl.ONE_MINUS_DST_ALPHA, gl.DST_COLOR, gl.ONE_MINUS_DST_COLOR, gl.SRC_ALPHA_SATURATE];
     const wrap = [null, gl.REPEAT, gl.MIRRORED_REPEAT, gl.CLAMP_TO_EDGE];
     const stats = { frames: 0, scenes: 0, draws: 0, movieFrames: 0, uploads: 0, width: 0, height: 0, samples: 0,
-        raceFrames: 0, race: false, lastDraws: 0, hud: false, menu: false, paused: false,
+        raceFrames: 0, race: false, lastDraws: 0, hud: false, menu: false,
         vertexUploads: 0, indexUploads: 0, buffers: 0 };
     const white = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, white);
@@ -483,7 +483,6 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         stats.race = world;
         stats.hud = hud;
         stats.menu = menu;
-        stats.paused = menu && world && !hud;
         stats.lastDraws = frameDraws;
         onPresent?.(stats, frameDraws);
         frameDraws = 0;

@@ -4,7 +4,7 @@ Everything needed is in the repository: the game's data is in `game/data/`, the 
 
 ```bash
 npm ci
-npm start              # http://127.0.0.1:8080/
+npm start              # http://127.0.0.1:8093/
 npm run build          # dist/, the browser version for a web server
 npm run desktop:linux  # release/: AppImage and tar.gz
 npm run desktop:win    # release/: installer (on Linux this needs Wine)

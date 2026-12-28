@@ -1,0 +1,56 @@
+# The port beside the original
+
+Tested in the reduced scope of this project. Full parity with the original is not claimed. The original for all comparisons was the Dutch disc of 2004 in Wine 11.23.
+
+## Deliberate differences
+
+| Original | Port |
+|---|---|
+| One title and language for each disc | A choice of five editions and two car sets at every start |
+| 640×480, or another 4:3 size | Any size. Wide and upright screens see more of the road, menus keep their shape |
+| At most 100 pictures a second; the physics step was never shorter than 1/200 s, so faster screens would speed the game up | No limit; steps from 1/1000 to 1/10 s |
+| Steering with a joystick is all or nothing in most layouts | The sticks steer gradually, through the game's own analog steering |
+| No vibration on the PC | Vibration as in the PlayStation 2 release, [vibration.md](vibration.md) |
+| A cheat changes the save for good | Typed from the cogwheel, the progress from before it can be put back |
+| Exit closes the program | Exit returns to the choice of editions |
+
+## Bugs of the original, fixed
+
+| Bug | Now |
+|---|---|
+| The game speeds up on computers that draw more than 200 pictures a second (0x43051D) | Same speed from 25 to 400 pictures a second, measured |
+| `Menu Mode=2`, the shop demo, stops at a black screen after Enter because `Intro.avi` is missing | Started with the game's own switch that skips films |
+
+## Bugs of the port, found by testing and fixed
+
+| Bug | Cause | Check that finds it again |
+|---|---|---|
+| Objects without a picture on many tracks | Files that tracks share were stored with one track | `build-data.py` stops; `report.data.early` |
+| The game hung on some tracks | A physics step of length 0 | `check-tracks.mjs` |
+| Menus half a pixel to the side | Direct3D 7 counts pixel centres differently | `screens.mjs` |
+| Black blocks around the mirror on wide and upright screens | Clearing it used 4:3 measures | `check-play.mjs`, its pictures |
+| Start on a controller, or OK on a touch screen, paused the game again right after "continue"; race buttons over the pause menu | The pause menu keeps the race display on, and the port took that for driving | `check-pad.mjs`, `check-android.mjs` |
+| Race buttons over the corner buttons on a low, wide phone screen | Too little height for three rows | `check-android.mjs`, its pictures |
+
+## Results
+
+| Test | Result |
+|---|---|
+| Screens and saves beside the original (`screens.mjs`) | 65 screens, 4 saves. No problems; 34 screens have a moving part and were compared by eye. Saves after a win, a loss and a completed championship are byte for byte equal |
+| Tracks (`check-tracks.mjs`) | All 17 in both directions load and drive, spread over the editions and both car sets |
+| Championship | First tournament won and lost. The longest tournament (10 races) played to its end with the game's own "finish" code |
+| Browsers (`check-play.mjs`) | Chromium, Firefox and WebKit: an option kept after reopening, a race, no flicker in the pictures compared, no errors |
+| Controller (`check-pad.mjs`) | Same three browsers, a simulated controller from the choice screen into a race |
+| Android (`check-android.mjs`) | Chrome 124 on an emulator with Android 15: real touches through menus, race, pause and cogwheel, upright and sideways; the save kept after closing Chrome |
+| Downloads (`check-downloads.mjs`) | 12 requests to the menu, 18 to the first race. Files cut short, dropped connections, 429 and 503 are all asked for again, in three browsers |
+| Developer section (`check-developer.mjs`) | Cheat, restored save, shop demo |
+| Desktop packages | See the release notes |
+
+## Not tested
+
+- A physical phone, controller or screen faster than 60 pictures a second.
+- Native Windows, and the macOS packages started.
+- The sound beside the original by ear or by measurement. Songs, engine, effects and speech play, and no sound file is missing.
+- Most championship races driven by a person, and the 74 races other than those named above in a championship.
+- Two people in a duel; it was started and compared with the original at 640×480.
+- An update of the website from an older release: this is the first.

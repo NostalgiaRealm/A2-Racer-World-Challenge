@@ -28,7 +28,7 @@ function configure(files, settings) {
 }
 
 /** Start one edition on the canvas. Call it from a click: the sound needs one. */
-export async function play({ canvas, edition, cars, ini = [], downloads, onProgress, onExit, onError, report = {}, bindInput, onPresent }) {
+export async function play({ canvas, edition, cars, ini = [], keep = true, downloads, onProgress, onExit, onError, report = {}, bindInput, onPresent }) {
     const audioContext = new AudioContext({ latencyHint: 'interactive' });
     const resuming = audioContext.resume();
     const destination = audioContext.createGain();
@@ -51,7 +51,7 @@ export async function play({ canvas, edition, cars, ini = [], downloads, onProgr
     ]);
     const files = data.files(cars, edition);
     configure(files, [['General', 'Language', edition.language], ...ini]);
-    profile = await openProfile(files, edition, onError);
+    profile = await openProfile(files, edition, onError, keep);
     renderer = createD3D7Renderer(canvas, { getTexture: handle => game.graphics.texture(handle), onPresent });
 
     function stop() {
