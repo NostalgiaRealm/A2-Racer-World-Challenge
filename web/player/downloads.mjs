@@ -8,15 +8,18 @@ const PARALLEL = 3;
 export class Downloads {
     #base;
     #onState;
+    #locate;
     #holdUntil = 0;
     #running = 0;
     #queue = [];
     #retry = null;
 
-    /** onState(state, file, retry): 'waiting', 'failed' (call retry to go on) or 'going'. */
-    constructor(base, onState = () => {}) {
+    /** locate gives the address of a file in this release.
+     *  onState(state, file, retry): 'waiting', 'failed' (call retry to go on) or 'going'. */
+    constructor(base, onState = () => {}, locate = path => path) {
         this.#base = base;
         this.#onState = onState;
+        this.#locate = locate;
     }
 
     /** Read one file. `read` turns the bytes into the result and throws if they are incomplete. */
@@ -69,7 +72,7 @@ export class Downloads {
     }
 
     async #fetch({ path, size, read, onProgress }, attempt) {
-        const url = new URL(path, this.#base);
+        const url = new URL(this.#locate(path), this.#base);
         const response = await fetch(url, attempt ? { cache: 'reload' } : {});
         if (response.status !== 200) {
             const after = response.headers.get('Retry-After')?.trim() ?? '';

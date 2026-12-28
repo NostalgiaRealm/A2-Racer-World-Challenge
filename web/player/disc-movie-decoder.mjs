@@ -1,15 +1,14 @@
+import { startWorker } from './workers.mjs';
+
 // Keep AVI parsing, decoding and pixel conversion out of the guest VM's
 // thread. The worker asks for bounded ranges of the original disc file.
-export const discMovieWasm = new URL('../movie-codec/libav-6.11.9.0.2-beach.wasm.wasm', import.meta.url);
+export const discMovieWasm = 'movie-codec/libav-6.11.9.0.2-beach.wasm.wasm';
 
 export async function openDiscMovie(provider, entry, signal, wasm) {
     signal.throwIfAborted();
-    const url = new URL('./disc-movie-worker.mjs', import.meta.url);
-    const startupError = cause => Object.assign(new Error('Could not start the original movie decoder', { cause }), {
-        startupAsset: url.pathname,
-    });
+    const startupError = cause => new Error('Could not start the original movie decoder', { cause });
     let worker;
-    try { worker = new Worker(url, { type: 'module' }); }
+    try { worker = startWorker('disc-movie-worker'); }
     catch (error) { throw startupError(error); }
     let active;
     let closed = false;

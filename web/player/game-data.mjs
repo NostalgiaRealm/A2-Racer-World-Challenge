@@ -1,5 +1,6 @@
 // The packs of build-data.py: which are needed when, and the original files made from them.
 import { gunzip } from './downloads.mjs';
+import { startWorker } from './workers.mjs';
 import { GameFiles, PackedData } from './game-files.mjs';
 
 const FOLDER = 'C:\\Games\\World Challenge';
@@ -50,10 +51,10 @@ export class GameData {
     }
 
     /** The installed game of one release, with the files a translation puts beside it. */
-    files(release, overlay) {
+    files(release, { overlay, speech }) {
         const { image, files } = this.#list.releases[release];
         const installed = new GameFiles(FOLDER);
-        const pack = name => this.get(name);
+        const pack = name => (name.startsWith('speech-') && name !== `speech-${speech}` ? null : this.get(name));
         const missing = name => this.#needed.add(name);
         // A track's own settings are read a moment before its scenery: the time to fetch it.
         const seen = name => { if (TRACK.test(name) && !this.get(name)) this.#needed.add(name); };
@@ -97,7 +98,7 @@ export class GameData {
     }
 
     #decode(bytes, info) {
-        this.#songs ??= new Worker(new URL('./song-worker.mjs', import.meta.url), { type: 'module' });
+        this.#songs ??= startWorker('song-worker');
         const worker = this.#songs;
         return new Promise((resolve, reject) => {
             const { port1, port2 } = new MessageChannel();

@@ -2,23 +2,44 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>World Challenge</title>
-<style>body{margin:0;background:#000;color:#fff}canvas{display:block;width:100vw;height:100dvh}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#2787e0">
+<meta name="description" content="A2 Racer, Autobahn Raser, London Racer and Paris-Marseille Racing – World Challenge (Davilex, 2003) in your browser">
+<title>A2 Racer – World Challenge</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NostalgiaRealm">
+<meta property="og:title" content="A2 Racer – World Challenge (2003)">
+<meta property="og:description" content="The world tour of A2 Racer, Autobahn Raser, London Racer and Paris-Marseille Racing, playable in your browser.">
+<meta property="og:url" content="https://games.nostalgiarealm.com/a2racerworldchallenge/">
+<meta property="og:image" content="https://games.nostalgiarealm.com/a2racerworldchallenge/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="stylesheet" href="shell/style.css">
 </head>
-<body><canvas tabindex="0"></canvas><button>Play</button>
-<script type="module">
-import { play } from './player/player.mjs';
-import { EDITIONS } from './player/editions.mjs';
-import { Downloads } from './player/downloads.mjs';
-const q = new URLSearchParams(location.search);
-const report = window.report = { errors: [], progress: null };
-document.querySelector('button').onclick = async event => {
-    event.target.remove();
-    const canvas = document.querySelector('canvas');
-    const keys = e => { if (report.game?.input.setKey(e.code, e.type === 'keydown', e.key.length === 1 ? e.key : '')) e.preventDefault(); };
-    addEventListener('keydown', keys); addEventListener('keyup', keys);
-    play({ canvas, report, edition: EDITIONS.find(e => e.id === (q.get('test-edition') ?? 'nl')), cars: q.get('test-cars') ?? '2004', downloads: new Downloads(document.baseURI),
-        onProgress: value => report.progress = value, onExit: () => report.exit = true, onError: e => { console.error(e); report.errors.push(String(e.stack ?? e)); } }).catch(e => { console.error(e); report.errors.push(String(e.stack ?? e)); });
-};
-</script></body></html>
+<body>
+<canvas id="screen" tabindex="0"></canvas>
+<div id="controls">
+  <div id="wheel" hidden><img src="art/steering-wheel.svg" alt="" draggable="false"><i>▲</i><i>▼</i></div>
+  <div id="race-buttons" hidden>
+    <button type="button" data-press="nitro" data-key="nitro"></button><button type="button" data-press="handbrake" data-key="handbrake"></button>
+    <button type="button" data-press="camera" data-key="camera"></button><button type="button" data-press="respawn" data-key="respawn"></button>
+    <button type="button" data-press="horn" data-key="horn"></button><button type="button" data-press="pause" data-key="pause"></button>
+  </div>
+  <div id="menu-buttons" hidden>
+    <div id="arrows"><button type="button" data-press="up" aria-label="▲">▲</button><button type="button" data-press="left" aria-label="◀">◀</button><button type="button" data-press="right" aria-label="▶">▶</button><button type="button" data-press="down" aria-label="▼">▼</button></div>
+    <div id="answers"><button type="button" data-press="ok" data-key="ok"></button><button type="button" data-press="back" data-key="back"></button></div>
+  </div>
+  <button type="button" id="skip" data-key="skip" hidden></button>
+</div>
+<div id="choice" role="main"></div>
+<div id="corner">
+  <button type="button" id="b-full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
+  <button type="button" id="b-mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2"/><path class="off" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  <button type="button" id="b-settings"><img src="art/corkwheel.webp" alt=""></button>
+</div>
+<div id="fps" hidden></div>
+<div id="status" role="status" hidden><p id="status-text"></p><div id="bar"><i></i></div><button type="button" id="status-button" hidden></button></div>
+<div id="settings" role="dialog" aria-modal="true" hidden></div>
+<script type="module" src="shell/main.mjs"></script>
+</body>
+</html>

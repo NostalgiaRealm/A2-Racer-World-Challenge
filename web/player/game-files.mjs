@@ -18,6 +18,7 @@ export class MemoryData {
 }
 
 /** A large file put together from pieces of packs: rows of [offset, length, pack, pack offset].
+    `pack` gives the bytes of a pack, undefined if it is still to come, null if it never will.
     A fifth value names a pack that will be read soon after this one. */
 export class PackedData {
     #rows;
@@ -43,6 +44,8 @@ export class PackedData {
             const [start, length, name, at, soon] = this.#rows[low];
             if (soon) this.#seen?.(soon);
             const bytes = this.#pack(name);
+            // Nothing this edition uses: the program's file buffer only runs over it. It gets zeros.
+            if (bytes === null) continue;
             if (!bytes) {
                 // The program's file buffer runs on into the next piece. It gets the part
                 // that is here, as from a slow disc, and asks again if it wants the rest.

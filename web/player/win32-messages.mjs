@@ -1,3 +1,4 @@
+import { now as clock } from './clock.mjs';
 const MSG_BYTES = 28;
 const WS_CHILD = 0x40000000;
 const HWND_THREAD = 0xffffffff;
@@ -42,7 +43,7 @@ export class Win32Messages {
     #quit = null;
 
     constructor(machine, windows, {
-        now = () => performance.now(), translateKey = controlCharacter, translateAccelerator,
+        now = clock, translateKey = controlCharacter, translateAccelerator,
         lastError = { value: 0 },
     } = {}) {
         this.#machine = machine;

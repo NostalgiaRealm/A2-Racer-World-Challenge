@@ -1,3 +1,4 @@
+import { now } from './clock.mjs';
 import { GuestMachine } from './guest-machine.mjs';
 import { bindWin32Files } from './win32-files.mjs';
 import { Win32Heap } from './win32-heap.mjs';
@@ -56,7 +57,7 @@ export async function createGame(link, program, vfs, {
     bindPerformanceCounter(machine);
     bindWin32Time(machine);
     if (link.imports.some(row => row.name === 'WINMM.DLL!timeGetTime')) {
-        machine.bindImport('WINMM.DLL!timeGetTime', 0, () => Math.floor(performance.now()) >>> 0);
+        machine.bindImport('WINMM.DLL!timeGetTime', 0, () => Math.floor(now()) >>> 0);
     }
     const getAudioContext = typeof audioContext === 'function' ? audioContext : () => audioContext;
     const sound = bindMilesStreams(machine, link.imports, vfs, {
@@ -74,7 +75,7 @@ export async function createGame(link, program, vfs, {
     const movies = openMovie ? new AMStreamHost(machine, {
         scratchBase: 0x3e000, heap,
         media: new MediaStreamHost({ openMovie, audioContext: getAudioContext,
-            onActiveChange: onMovieChange, onError: onMovieError, sampleCurrent: true }),
+            onActiveChange: onMovieChange, clock: () => now() / 1000, onError: onMovieError, sampleCurrent: true }),
         checkDirectDraw: address => graphics.isDirectDraw(address),
         retainDirectDraw: address => graphics.retainDirectDraw(address),
         createSampleSurface: (address, width, height) => graphics.createSampleSurface(address, width, height),

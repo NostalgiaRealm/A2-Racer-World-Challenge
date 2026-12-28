@@ -11,6 +11,8 @@ export class Vibration {
     #slots;
     #air = new Map();
     #playing = [null, null];
+    /** The drivers of the last turn, first player first. */
+    drivers = [];
 
     constructor(game, link) {
         this.#view = game.machine.view;
@@ -24,6 +26,7 @@ export class Vibration {
         view.setUint32(this.#slots, 0, true);
         view.setUint32(this.#slots + 4, 0, true);
         for (const driver of this.#air.keys()) if (!drivers.includes(driver)) this.#air.delete(driver);
+        this.drivers = drivers;
         return drivers.map(driver => this.#effect(driver, seconds, word));
     }
 

@@ -675,5 +675,5 @@ export function createD3D7Renderer(canvas, { getTexture, onPresent } = {}) {
         gl.deleteProgram(video.handle);
         target.dispose();
     }
-    return { gl, stats, setCovered(part) { covered = part; }, onTexture, onBufferRelease, drawIndexed, present, clear, configure: target.configure, dispose };
+    return { gl, stats, picture: target.picture, setCovered(part) { covered = part; }, onTexture, onBufferRelease, drawIndexed, present, clear, configure: target.configure, dispose };
 }

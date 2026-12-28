@@ -56,6 +56,11 @@ FRUSTUM = 0x158  # left, right, top, bottom
 # Each human driver still works out the vibration of the PlayStation 2 release, but this program has
 # no actuator to send it to. The driver's update leaves its address here (last one first).
 DRIVER_UPDATE, DRIVERS = 0x53C800, 0xF0030
+# The game has its own analog steering (driver + 0x150, 0x53CE80), which works from right minus left.
+# STEERING holds two pairs of driver and value, for a stick or the wheel on the screen.
+STEERING_READ, STEERING = 0x53BD0F, 0xF0040
+# The number of the key layout (preset.ini) each player chose in the game's controller screen.
+CHOSEN_PRESET, PRESETS = 0x4122AB, 0xF0050
 
 # Qhull leaves flat input through longjmp. See web/recompiled/guest-continuations.mjs.
 QHULL_GUARD, QHULL_RESUME, QHULL_BUFFER = 0x5DBC50, 0x5DBCE6, 0x6595C4
@@ -316,6 +321,13 @@ def link(executable, inventory, trace=()):
             if i.addr == DRIVER_UPDATE:
                 c.i32(DRIVERS + 4); c.i32(DRIVERS); c.mem(W.I32_LOAD); c.mem(W.I32_STORE)
                 c.i32(DRIVERS); c.get(R.L_ECX); c.mem(W.I32_STORE)
+            if i.addr == CHOSEN_PRESET:
+                c.get(R.L_ESP); c.mem(W.I32_LOAD8_U, 0x14); c.i32(2); c.op(W.I32_SHL)
+                c.get(R.L_EAX); c.mem(W.I32_STORE, PRESETS)
+            if i.addr == STEERING_READ:
+                for pair in (STEERING, STEERING + 8):
+                    c.i32(pair); c.mem(W.I32_LOAD); c.get(R.L_EDI); c.op(W.I32_EQ); c.if_()
+                    c.get(R.L_ESP); c.i32(pair + 4); c.mem(W.I32_LOAD); c.mem(W.I32_STORE, 0x14); c.end()
             if i.mn != 'cpuid':
                 return super().insn(i, live, block, index)
             # A scalar x87 processor: NetImmerse then keeps to its plain routines.
@@ -405,7 +417,7 @@ def link(executable, inventory, trace=()):
         require(module.add_func(context.type0, R.LOCALS_DECL, body, function.name) == indices[address], 'Index changed')
         table.append(context.func_idx[address])
     require(len(table) <= 0x10000, 'Procedure table exceeds the 16 bit map')
-    for address in (START, PUMP, QHULL_GUARD, QHULL_RESUME, LONGJMP, MESH_KEY, CULL_WIDEN & ~0xF, DRIVER_UPDATE, COLLISION_RESPONSE):
+    for address in (START, PUMP, QHULL_GUARD, QHULL_RESUME, LONGJMP, MESH_KEY, CULL_WIDEN & ~0xF, DRIVER_UPDATE, 0x53BC70, 0x412250, COLLISION_RESPONSE):
         require(address in indices and address not in unsupported,
                 f'{address:#x} must compile: {unsupported.get(address)}')
     module.table_size = len(table)
@@ -426,7 +438,7 @@ def link(executable, inventory, trace=()):
     metadata = {
         'schema': 1, 'program': 'WR.exe', 'imageSha256': image.sha256, 'imageBase': image.base, 'imageEnd': image.end,
         'wasmSha256': sha(wasm), 'layout': {name: getattr(R, name) for name in layout}, 'imports': rows,
-        'cullScale': CULL_SCALE, 'drivers': DRIVERS, 'qhullContinuation': {'buffer': QHULL_BUFFER, 'resume': QHULL_RESUME},
+        'cullScale': CULL_SCALE, 'drivers': DRIVERS, 'steering': STEERING, 'presets': PRESETS, 'qhullContinuation': {'buffer': QHULL_BUFFER, 'resume': QHULL_RESUME},
     }
     details = {
         'patches': [{'address': hex(a), 'original': o, 'replacement': n, 'reason': why} for a, o, n, why in PATCHES],

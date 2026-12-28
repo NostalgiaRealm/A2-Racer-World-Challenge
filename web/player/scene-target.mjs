@@ -238,5 +238,8 @@ export function createSceneTarget(gl) {
         lost();
     }
 
-    return { configure, begin, resolve, dispose, stats };
+    /** What the player gets, for the settings. */
+    const picture = () => ({ width: stats.width, height: stats.height, samples: stats.samples,
+        counts: limits?.counts ?? [], limited: Boolean(stats.fallback) });
+    return { configure, picture, begin, resolve, dispose, stats };
 }
