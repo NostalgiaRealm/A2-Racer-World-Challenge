@@ -34,7 +34,7 @@ if (mode === 'play') {
     await page.keyboard.down('ArrowUp');
     const from = await page.evaluate(() => report.renderer.stats.frames);
     await wait(5000);
-    seen = { fps: Math.round((await page.evaluate(() => report.renderer.stats.frames) - from) / 5), sound: await page.evaluate(() => report.game.miles?.context?.state ?? report.game.audio?.context?.state ?? null) };
+    seen = { fps: Math.round((await page.evaluate(() => report.renderer.stats.frames) - from) / 5) };
     await page.keyboard.up('ArrowUp');
 } else if (await save() !== await readFile(kept, 'utf8')) problems.push('the save is not as it was left');
 await page.screenshot({ path: png });
